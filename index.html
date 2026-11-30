@@ -1,0 +1,1071 @@
+# Grow a Garden - 2D Tuinbouw Spel (100+ Zaden)
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grow a Garden - 100+ Zaden</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
+        
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background-color: #e8f5e9;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f8e9;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #81c784;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #66bb6a;
+        }
+
+        .plot-tile {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .plot-tile:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .plot-tile:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-ready {
+            animation: bounce-gentle 1.5s infinite ease-in-out;
+        }
+
+        .rarity-Gewoon { border-color: #9e9e9e; background-color: #fafafa; }
+        .rarity-Ongewoon { border-color: #4caf50; background-color: #e8f5e9; }
+        .rarity-Zeldzaam { border-color: #2196f3; background-color: #e3f2fd; }
+        .rarity-Episch { border-color: #9c27b0; background-color: #f3e5f5; }
+        .rarity-Legendarisch { border-color: #ff9800; background-color: #fff3e0; }
+        .rarity-Mythisch { border-color: #f44336; background-color: #ffebee; }
+
+        .badge-Gewoon { background-color: #9e9e9e; color: white; }
+        .badge-Ongewoon { background-color: #4caf50; color: white; }
+        .badge-Zeldzaam { background-color: #2196f3; color: white; }
+        .badge-Episch { background-color: #9c27b0; color: white; }
+        .badge-Legendarisch { background-color: #ff9800; color: white; }
+        .badge-Mythisch { background-color: #f44336; color: white; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-gray-800">
+
+    <!-- Top Navigatie / Status Balk -->
+    <header class="bg-green-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="text-3xl">🌻</span>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold leading-tight">Grow a Garden</h1>
+                    <p class="text-xs text-green-200">110+ Unieke Zaden & Gewassen</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 md:gap-6">
+                <!-- Munten -->
+                <div class="bg-green-800 px-4 py-1.5 rounded-full flex items-center gap-2 border border-green-500 shadow-inner">
+                    <span class="text-xl">🪙</span>
+                    <span id="coins-display" class="font-bold text-lg text-yellow-300">100</span>
+                </div>
+
+                <!-- Level & XP -->
+                <div class="bg-green-800 px-4 py-1.5 rounded-full flex items-center gap-2 border border-green-500">
+                    <span class="text-sm font-semibold text-green-200">Lvl <span id="level-display" class="text-white font-bold">1</span></span>
+                    <div class="w-20 md:w-28 bg-green-950 h-2.5 rounded-full overflow-hidden">
+                        <div id="xp-bar" class="bg-yellow-400 h-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Encyclopedie / Voortgang -->
+                <button onclick="openDexModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1.5 rounded-full text-sm shadow transition flex items-center gap-1.5">
+                    <span>📖</span>
+                    <span class="hidden sm:inline">Zadenboek</span>
+                    <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/110</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hoofd Gedeelte -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Linker Kolom: De Tuin (7 kolommen op desktop) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            
+            <!-- Gereedschap & Actie Balk -->
+            <div class="bg-white p-3 rounded-2xl shadow-sm border border-green-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="tool-plant" onclick="selectTool('plant')" class="tool-btn ring-2 ring-green-600 bg-green-100 text-green-900 px-3 py-2 rounded-xl font-semibold text-sm flex items-center gap-1.5 transition">
+                        <span>🌱</span> Planten
+                    </button>
+                    <button id="tool-water" onclick="selectTool('water')" class="tool-btn bg-gray-100 hover:bg-blue-50 text-gray-700 px-3 py-2 rounded-xl font-semibold text-sm flex items-center gap-1.5 transition">
+                        <span>💧</span> Water (-25% tijd)
+                    </button>
+                    <button id="tool-harvest" onclick="selectTool('harvest')" class="tool-btn bg-gray-100 hover:bg-amber-50 text-gray-700 px-3 py-2 rounded-xl font-semibold text-sm flex items-center gap-1.5 transition">
+                        <span>🧺</span> Oogsten
+                    </button>
+                    <button id="tool-shovel" onclick="selectTool('shovel')" class="tool-btn bg-gray-100 hover:bg-red-50 text-gray-700 px-3 py-2 rounded-xl font-semibold text-sm flex items-center gap-1.5 transition">
+                        <span>🪓</span> Verwijder
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="harvestAll()" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-xl font-semibold text-sm shadow-sm transition flex items-center gap-1">
+                        <span>✨</span> Alles Oogsten
+                    </button>
+                    <button onclick="waterAll()" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-xl font-semibold text-sm shadow-sm transition flex items-center gap-1">
+                        <span>🌧️</span> Alles Water
+                    </button>
+                </div>
+            </div>
+
+            <!-- Geselecteerd Zaadje Indicator -->
+            <div class="bg-green-50 border border-green-300 px-4 py-2.5 rounded-xl flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-sm text-green-800 font-semibold">Geselecteerd zaadje:</span>
+                    <span id="selected-seed-badge" class="bg-white border border-green-300 px-3 py-1 rounded-lg text-sm font-bold flex items-center gap-1.5 shadow-xs">
+                        <span>Geen geselecteerd</span>
+                    </span>
+                </div>
+                <button id="buy-plot-btn" onclick="buyPlot()" class="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg shadow transition">
+                    + Nieuw Vakje (🪙 <span id="next-plot-cost">150</span>)
+                </button>
+            </div>
+
+            <!-- De Tuin Grid -->
+            <div class="bg-amber-900/10 p-4 rounded-3xl border-4 border-amber-800/20 shadow-inner flex-1 flex flex-col justify-center">
+                <div id="garden-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                    <!-- Tuinvakjes worden hier via JS geladen -->
+                </div>
+            </div>
+
+            <!-- Meldingen Balk -->
+            <div id="toast-container" class="h-8 flex items-center justify-center">
+                <p id="toast-msg" class="text-sm font-semibold text-green-800 bg-green-200/80 px-4 py-1 rounded-full opacity-0 transition-opacity duration-300"></p>
+            </div>
+        </div>
+
+        <!-- Rechter Kolom: Shop & Inventaris (5 kolommen op desktop) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl shadow-md border border-green-200 flex flex-col overflow-hidden h-[650px]">
+            
+            <!-- Tabs -->
+            <div class="grid grid-cols-2 border-b border-gray-200 bg-gray-50">
+                <button id="tab-shop" onclick="switchTab('shop')" class="py-3.5 font-bold text-green-700 border-b-4 border-green-600 bg-white flex items-center justify-center gap-2 transition">
+                    <span>🏪</span> Zaadjes Winkel
+                </button>
+                <button id="tab-inv" onclick="switchTab('inv')" class="py-3.5 font-bold text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition">
+                    <span>🎒</span> Mijn Inventaris
+                </button>
+            </div>
+
+            <!-- Zoek & Filter Balk -->
+            <div class="p-3 bg-gray-50 border-b border-gray-200 flex flex-col gap-2">
+                <div class="flex gap-2">
+                    <input type="text" id="search-input" oninput="renderSidePanel()" placeholder="Zoek op naam (bijv. Aardbei, Draak)..." class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <select id="rarity-filter" onchange="renderSidePanel()" class="px-2 py-1.5 text-sm border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <option value="Alle">Alle Zeldzaamheden</option>
+                        <option value="Gewoon">Gewoon</option>
+                        <option value="Ongewoon">Ongewoon</option>
+                        <option value="Zeldzaam">Zeldzaam</option>
+                        <option value="Episch">Episch</option>
+                        <option value="Legendarisch">Legendarisch</option>
+                        <option value="Mythisch">Mythisch</option>
+                    </select>
+                </div>
+                
+                <!-- Inventaris Sub-tabs (alleen zichtbaar in Inventaris) -->
+                <div id="inv-subtabs" class="hidden flex items-center justify-between pt-1">
+                    <div class="flex gap-2">
+                        <button id="subtab-seeds" onclick="switchInvSubtab('seeds')" class="px-3 py-1 rounded-lg text-xs font-bold bg-green-600 text-white">Zaden (<span id="total-seeds-count">0</span>)</button>
+                        <button id="subtab-crops" onclick="switchInvSubtab('crops')" class="px-3 py-1 rounded-lg text-xs font-bold bg-gray-200 text-gray-700">Geoogst (<span id="total-crops-count">0</span>)</button>
+                    </div>
+                    <button id="sell-all-btn" onclick="sellAllCrops()" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-lg text-xs font-bold shadow-xs transition">
+                        Verkoop Alles
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lijst Container -->
+            <div id="panel-content" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+                <!-- Items worden hier via JS ingeladen -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Zadenboek Modal -->
+    <div id="dex-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 bg-amber-500 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">📖</span>
+                    <h2 class="text-xl font-bold">Zadenboek (Encyclopedie)</h2>
+                </div>
+                <button onclick="closeDexModal()" class="bg-amber-700 hover:bg-amber-800 px-3 py-1 rounded-xl font-bold text-sm">Sluiten ✕</button>
+            </div>
+            <div class="p-3 bg-amber-50 border-b border-amber-200 text-sm text-amber-900 flex justify-between items-center">
+                <span>Ontdek alle 110 gewassen door ze minstens één keer te oogsten!</span>
+                <span id="dex-modal-progress" class="font-bold">0 / 110 Ontdekt</span>
+            </div>
+            <div id="dex-grid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
+                <!-- Zadenboek items -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DATABASE VAN 110 UNIEKE ZADEN & GEWASSEN
+        // ==========================================
+        const RAW_CROPS = [
+            // GEWOON (1 - 25)
+            { name: "Wortel", emoji: "🥕", rarity: "Gewoon", cost: 10, sell: 18, time: 5, xp: 5 },
+            { name: "Aardappel", emoji: "🥔", rarity: "Gewoon", cost: 12, sell: 22, time: 6, xp: 6 },
+            { name: "Sla", emoji: "🥬", rarity: "Gewoon", cost: 8, sell: 15, time: 4, xp: 4 },
+            { name: "Radijs", emoji: "🏮", rarity: "Gewoon", cost: 6, sell: 12, time: 3, xp: 3 },
+            { name: "Ui", emoji: "🧅", rarity: "Gewoon", cost: 15, sell: 27, time: 7, xp: 7 },
+            { name: "Knoflook", emoji: "🧄", rarity: "Gewoon", cost: 18, sell: 32, time: 8, xp: 8 },
+            { name: "Tarwe", emoji: "🌾", rarity: "Gewoon", cost: 5, sell: 10, time: 3, xp: 3 },
+            { name: "Maïs", emoji: "🌽", rarity: "Gewoon", cost: 20, sell: 36, time: 9, xp: 9 },
+            { name: "Tomaat", emoji: "🍅", rarity: "Gewoon", cost: 22, sell: 40, time: 10, xp: 10 },
+            { name: "Komkommer", emoji: "🥒", rarity: "Gewoon", cost: 25, sell: 45, time: 11, xp: 11 },
+            { name: "Spinazie", emoji: "🍃", rarity: "Gewoon", cost: 14, sell: 25, time: 6, xp: 6 },
+            { name: "Erwten", emoji: "🫛", rarity: "Gewoon", cost: 16, sell: 29, time: 7, xp: 7 },
+            { name: "Witte Kool", emoji: "🥗", rarity: "Gewoon", cost: 28, sell: 50, time: 12, xp: 12 },
+            { name: "Biet", emoji: "🍠", rarity: "Gewoon", cost: 30, sell: 54, time: 13, xp: 13 },
+            { name: "Prei", emoji: "🎋", rarity: "Gewoon", cost: 32, sell: 58, time: 14, xp: 14 },
+            { name: "Selderij", emoji: "🌿", rarity: "Gewoon", cost: 19, sell: 34, time: 8, xp: 8 },
+            { name: "Madeliefje", emoji: "🌼", rarity: "Gewoon", cost: 15, sell: 28, time: 6, xp: 7 },
+            { name: "Paardenbloem", emoji: "🏵️", rarity: "Gewoon", cost: 10, sell: 19, time: 4, xp: 5 },
+            { name: "Klavertje", emoji: "☘️", rarity: "Gewoon", cost: 12, sell: 23, time: 5, xp: 6 },
+            { name: "Varen", emoji: "🪴", rarity: "Gewoon", cost: 24, sell: 44, time: 10, xp: 10 },
+            { name: "Paddenstoel", emoji: "🍄", rarity: "Gewoon", cost: 35, sell: 63, time: 15, xp: 15 },
+            { name: "Bieslook", emoji: "🌱", rarity: "Gewoon", cost: 9, sell: 17, time: 4, xp: 4 },
+            { name: "Peterselie", emoji: "🌿", rarity: "Gewoon", cost: 11, sell: 20, time: 5, xp: 5 },
+            { name: "Basilicum", emoji: "🍃", rarity: "Gewoon", cost: 26, sell: 47, time: 11, xp: 11 },
+            { name: "Munt", emoji: "🌱", rarity: "Gewoon", cost: 20, sell: 37, time: 9, xp: 9 },
+
+            // ONGEWOON (26 - 50)
+            { name: "Aardbei", emoji: "🍓", rarity: "Ongewoon", cost: 45, sell: 85, time: 18, xp: 18 },
+            { name: "Appelboom", emoji: "🍎", rarity: "Ongewoon", cost: 60, sell: 115, time: 24, xp: 24 },
+            { name: "Groene Appel", emoji: "🍏", rarity: "Ongewoon", cost: 65, sell: 125, time: 25, xp: 25 },
+            { name: "Peer", emoji: "🍐", rarity: "Ongewoon", cost: 55, sell: 105, time: 22, xp: 22 },
+            { name: "Sinaasappel", emoji: "🍊", rarity: "Ongewoon", cost: 70, sell: 135, time: 28, xp: 28 },
+            { name: "Citroen", emoji: "🍋", rarity: "Ongewoon", cost: 68, sell: 130, time: 26, xp: 26 },
+            { name: "Banaan", emoji: "🍌", rarity: "Ongewoon", cost: 75, sell: 145, time: 30, xp: 30 },
+            { name: "Watermeloen", emoji: "🍉", rarity: "Ongewoon", cost: 90, sell: 175, time: 35, xp: 35 },
+            { name: "Druiven", emoji: "🍇", rarity: "Ongewoon", cost: 80, sell: 155, time: 32, xp: 32 },
+            { name: "Kersen", emoji: "🍒", rarity: "Ongewoon", cost: 85, sell: 165, time: 34, xp: 34 },
+            { name: "Perzik", emoji: "🍑", rarity: "Ongewoon", cost: 78, sell: 150, time: 30, xp: 30 },
+            { name: "Bosbes", emoji: "🫐", rarity: "Ongewoon", cost: 50, sell: 95, time: 20, xp: 20 },
+            { name: "Paprika", emoji: "🫑", rarity: "Ongewoon", cost: 48, sell: 92, time: 19, xp: 19 },
+            { name: "Chilipeper", emoji: "🌶️", rarity: "Ongewoon", cost: 58, sell: 110, time: 23, xp: 23 },
+            { name: "Aubergine", emoji: "🍆", rarity: "Ongewoon", cost: 62, sell: 118, time: 24, xp: 24 },
+            { name: "Broccoli", emoji: "🥦", rarity: "Ongewoon", cost: 52, sell: 100, time: 21, xp: 21 },
+            { name: "Avocado", emoji: "🥑", rarity: "Ongewoon", cost: 95, sell: 185, time: 38, xp: 38 },
+            { name: "Pompoen", emoji: "🎃", rarity: "Ongewoon", cost: 100, sell: 195, time: 40, xp: 40 },
+            { name: "Zonnebloem", emoji: "🌻", rarity: "Ongewoon", cost: 65, sell: 125, time: 25, xp: 26 },
+            { name: "Tulp", emoji: "🌷", rarity: "Ongewoon", cost: 55, sell: 108, time: 22, xp: 22 },
+            { name: "Roos", emoji: "🌹", rarity: "Ongewoon", cost: 88, sell: 170, time: 35, xp: 35 },
+            { name: "Hibiscus", emoji: "🌺", rarity: "Ongewoon", cost: 72, sell: 140, time: 28, xp: 28 },
+            { name: "Lavendel", emoji: "🪻", rarity: "Ongewoon", cost: 66, sell: 128, time: 26, xp: 26 },
+            { name: "Kastanje", emoji: "🌰", rarity: "Ongewoon", cost: 74, sell: 142, time: 29, xp: 29 },
+            { name: "Pinda", emoji: "🥜", rarity: "Ongewoon", cost: 42, sell: 80, time: 17, xp: 17 },
+
+            // ZELDZAAM (51 - 75)
+            { name: "Ananas", emoji: "🍍", rarity: "Zeldzaam", cost: 140, sell: 280, time: 50, xp: 55 },
+            { name: "Mango", emoji: "🥭", rarity: "Zeldzaam", cost: 150, sell: 300, time: 55, xp: 60 },
+            { name: "Kiwi", emoji: "🥝", rarity: "Zeldzaam", cost: 130, sell: 260, time: 45, xp: 50 },
+            { name: "Kokosnoot", emoji: "🥥", rarity: "Zeldzaam", cost: 160, sell: 325, time: 60, xp: 65 },
+            { name: "Meloen", emoji: "🍈", rarity: "Zeldzaam", cost: 145, sell: 290, time: 52, xp: 58 },
+            { name: "Olijfboom", emoji: "🫒", rarity: "Zeldzaam", cost: 175, sell: 355, time: 65, xp: 70 },
+            { name: "Koffiebonen", emoji: "🫘", rarity: "Zeldzaam", cost: 185, sell: 375, time: 68, xp: 75 },
+            { name: "Cacaoboon", emoji: "🍫", rarity: "Zeldzaam", cost: 200, sell: 410, time: 72, xp: 80 },
+            { name: "Vanille-orchidee", emoji: "🌸", rarity: "Zeldzaam", cost: 220, sell: 450, time: 75, xp: 85 },
+            { name: "Cactus", emoji: "🌵", rarity: "Zeldzaam", cost: 135, sell: 270, time: 48, xp: 52 },
+            { name: "Bamboe", emoji: "🎍", rarity: "Zeldzaam", cost: 155, sell: 315, time: 56, xp: 62 },
+            { name: "Kersenbloesem", emoji: "🌸", rarity: "Zeldzaam", cost: 240, sell: 490, time: 80, xp: 90 },
+            { name: "Lotusbloem", emoji: "🪷", rarity: "Zeldzaam", cost: 210, sell: 430, time: 74, xp: 82 },
+            { name: "Esdoorn", emoji: "🍁", rarity: "Zeldzaam", cost: 190, sell: 385, time: 70, xp: 78 },
+            { name: "Dennenboom", emoji: "🌲", rarity: "Zeldzaam", cost: 165, sell: 335, time: 62, xp: 68 },
+            { name: "Palmboom", emoji: "🌴", rarity: "Zeldzaam", cost: 180, sell: 365, time: 66, xp: 72 },
+            { name: "Aloë Vera", emoji: "🪴", rarity: "Zeldzaam", cost: 125, sell: 250, time: 44, xp: 48 },
+            { name: "Gember", emoji: "🫚", rarity: "Zeldzaam", cost: 148, sell: 295, time: 54, xp: 59 },
+            { name: "Truffel", emoji: "🤎", rarity: "Zeldzaam", cost: 260, sell: 530, time: 85, xp: 95 },
+            { name: "Geluksklaver", emoji: "🍀", rarity: "Zeldzaam", cost: 250, sell: 510, time: 82, xp: 92 },
+            { name: "Artisjok", emoji: "🥬", rarity: "Zeldzaam", cost: 138, sell: 275, time: 49, xp: 54 },
+            { name: "Asperge", emoji: "🎋", rarity: "Zeldzaam", cost: 142, sell: 285, time: 51, xp: 56 },
+            { name: "Granaatappel", emoji: "🍎", rarity: "Zeldzaam", cost: 195, sell: 395, time: 71, xp: 79 },
+            { name: "Vijg", emoji: "🟣", rarity: "Zeldzaam", cost: 170, sell: 345, time: 64, xp: 69 },
+            { name: "Limoen", emoji: "🟢", rarity: "Zeldzaam", cost: 132, sell: 265, time: 46, xp: 51 },
+
+            // EPISCH (76 - 95)
+            { name: "Drakenfruit", emoji: "🐉", rarity: "Episch", cost: 350, sell: 750, time: 100, xp: 130 },
+            { name: "Sterfruit", emoji: "⭐", rarity: "Episch", cost: 380, sell: 810, time: 110, xp: 140 },
+            { name: "Bonsai Boom", emoji: "🌳", rarity: "Episch", cost: 420, sell: 900, time: 120, xp: 155 },
+            { name: "Gouden Appel", emoji: "🌟", rarity: "Episch", cost: 500, sell: 1080, time: 135, xp: 180 },
+            { name: "Mandragora", emoji: "🧌", rarity: "Episch", cost: 450, sell: 960, time: 125, xp: 165 },
+            { name: "Vleesetende Plant", emoji: "🪴", rarity: "Episch", cost: 400, sell: 850, time: 115, xp: 148 },
+            { name: "Zilveren Roos", emoji: "🤍", rarity: "Episch", cost: 475, sell: 1020, time: 130, xp: 172 },
+            { name: "Blauwe Maanbes", emoji: "🔮", rarity: "Episch", cost: 520, sell: 1120, time: 140, xp: 190 },
+            { name: "Saffraanbloem", emoji: "🧡", rarity: "Episch", cost: 480, sell: 1030, time: 132, xp: 175 },
+            { name: "Wasabiwortel", emoji: "💚", rarity: "Episch", cost: 390, sell: 830, time: 112, xp: 145 },
+            { name: "Zwarte Orchis", emoji: "🖤", rarity: "Episch", cost: 550, sell: 1190, time: 145, xp: 200 },
+            { name: "Zonne-ananas", emoji: "🔆", rarity: "Episch", cost: 460, sell: 980, time: 128, xp: 168 },
+            { name: "Kristalbes", emoji: "💎", rarity: "Episch", cost: 580, sell: 1260, time: 150, xp: 215 },
+            { name: "Vuurpeper", emoji: "🔥", rarity: "Episch", cost: 440, sell: 940, time: 122, xp: 160 },
+            { name: "IJsbloem", emoji: "❄️", rarity: "Episch", cost: 490, sell: 1050, time: 134, xp: 178 },
+            { name: "Honingmeloen", emoji: "🍯", rarity: "Episch", cost: 370, sell: 790, time: 105, xp: 135 },
+            { name: "Ginseng", emoji: "🌿", rarity: "Episch", cost: 510, sell: 1100, time: 138, xp: 185 },
+            { name: "Reuzenpompoen", emoji: "🎃", rarity: "Episch", cost: 410, sell: 880, time: 118, xp: 152 },
+            { name: "Regenboogmaïs", emoji: "🌈", rarity: "Episch", cost: 530, sell: 1150, time: 142, xp: 195 },
+            { name: "Lichtgevende Zwam", emoji: "🍄", rarity: "Episch", cost: 430, sell: 920, time: 120, xp: 158 },
+
+            // LEGENDARISCH (96 - 105)
+            { name: "Geldboom", emoji: "🤑", rarity: "Legendarisch", cost: 900, sell: 2100, time: 180, xp: 350 },
+            { name: "Feniksbloem", emoji: "🦅", rarity: "Legendarisch", cost: 1100, sell: 2600, time: 200, xp: 420 },
+            { name: "Eenhoornhoorn-lelie", emoji: "🦄", rarity: "Legendarisch", cost: 1250, sell: 2950, time: 220, xp: 480 },
+            { name: "Zonnestraalboom", emoji: "☀️", rarity: "Legendarisch", cost: 1400, sell: 3300, time: 240, xp: 540 },
+            { name: "Maanlichtorchidee", emoji: "🌙", rarity: "Legendarisch", cost: 1350, sell: 3180, time: 230, xp: 510 },
+            { name: "Ambrosia-vrucht", emoji: "🏺", rarity: "Legendarisch", cost: 1500, sell: 3550, time: 250, xp: 580 },
+            { name: "Diamanten Roos", emoji: "💠", rarity: "Legendarisch", cost: 1650, sell: 3900, time: 260, xp: 630 },
+            { name: "Smaragden Varen", emoji: "❇️", rarity: "Legendarisch", cost: 1200, sell: 2820, time: 210, xp: 460 },
+            { name: "Bliksemcactus", emoji: "⚡", rarity: "Legendarisch", cost: 1300, sell: 3050, time: 225, xp: 495 },
+            { name: "Oerwoud-reus", emoji: "🌲", rarity: "Legendarisch", cost: 1750, sell: 4150, time: 275, xp: 680 },
+
+            // MYTHISCH (106 - 110)
+            { name: "Levensboom (Yggdrasil)", emoji: "🌍", rarity: "Mythisch", cost: 3000, sell: 7500, time: 320, xp: 1200 },
+            { name: "Kosmische Stervrucht", emoji: "🌌", rarity: "Mythisch", cost: 4500, sell: 11500, time: 360, xp: 1800 },
+            { name: "Tijdloze Lotus", emoji: "⏳", rarity: "Mythisch", cost: 6000, sell: 15500, time: 400, xp: 2500 },
+            { name: "Drakenhart-boom", emoji: "❤️‍🔥", rarity: "Mythisch", cost: 8000, sell: 21000, time: 450, xp: 3400 },
+            { name: "Kroon van de Natuur", emoji: "👑", rarity: "Mythisch", cost: 12000, sell: 32000, time: 500, xp: 5000 }
+        ];
+
+        // Voeg ID toe aan elk gewas
+        const CROPS = RAW_CROPS.map((crop, index) => ({
+            id: index + 1,
+            ...crop
+        }));
+
+        // ==========================================
+        // 2. SPEL STATUS (STATE)
+        // ==========================================
+        let gameState = {
+            coins: 100,
+            xp: 0,
+            level: 1,
+            selectedTool: 'plant', // 'plant', 'water', 'harvest', 'shovel'
+            selectedSeedId: 1,
+            activeTab: 'shop', // 'shop', 'inv'
+            invSubtab: 'seeds', // 'seeds', 'crops'
+            seedInventory: { 1: 3, 7: 2 }, // Start met 3 Wortelzaadjes & 2 Tarwezaadjes
+            cropInventory: {},
+            unlockedDex: [],
+            plots: [
+                { id: 0, cropId: null, plantedAt: null, duration: 0, watered: false },
+                { id: 1, cropId: null, plantedAt: null, duration: 0, watered: false },
+                { id: 2, cropId: null, plantedAt: null, duration: 0, watered: false },
+                { id: 3, cropId: null, plantedAt: null, duration: 0, watered: false },
+                { id: 4, cropId: null, plantedAt: null, duration: 0, watered: false },
+                { id: 5, cropId: null, plantedAt: null, duration: 0, watered: false }
+            ]
+        };
+
+        const MAX_PLOTS = 25;
+
+        // ==========================================
+        // 3. OPSLAG (LOCALSTORAGE)
+        // ==========================================
+        function saveGame() {
+            try {
+                localStorage.setItem('growAGardenSave_v1', JSON.stringify(gameState));
+            } catch (e) {
+                console.warn("Kon spel niet opslaan:", e);
+            }
+        }
+
+        function loadGame() {
+            try {
+                const saved = localStorage.getItem('growAGardenSave_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    gameState = { ...gameState, ...parsed };
+                }
+            } catch (e) {
+                console.warn("Kon opgeslagen spel niet laden:", e);
+            }
+        }
+
+        // ==========================================
+        // 4. HULPFUNCTIES & LOGICA
+        // ==========================================
+        function getCropById(id) {
+            return CROPS.find(c => c.id === id);
+        }
+
+        function getNextPlotCost() {
+            const extraPlots = gameState.plots.length - 6;
+            return Math.floor(150 * Math.pow(1.45, extraPlots));
+        }
+
+        function getXpNeeded(level) {
+            return level * 100;
+        }
+
+        function addXp(amount) {
+            gameState.xp += amount;
+            let needed = getXpNeeded(gameState.level);
+            while (gameState.xp >= needed) {
+                gameState.xp -= needed;
+                gameState.level++;
+                needed = getXpNeeded(gameState.level);
+                showToast(`🎉 Level Omhoog! Je bent nu Level ${gameState.level}!`);
+            }
+            updateHeader();
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                el.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        function formatTime(seconds) {
+            if (seconds < 60) return `${Math.ceil(seconds)}s`;
+            const m = Math.floor(seconds / 60);
+            const s = Math.ceil(seconds % 60);
+            return `${m}m ${s}s`;
+        }
+
+        // ==========================================
+        // 5. TUIN INTERACTIES
+        // ==========================================
+        function selectTool(tool) {
+            gameState.selectedTool = tool;
+            document.querySelectorAll('.tool-btn').forEach(btn => {
+                btn.classList.remove('ring-2', 'ring-green-600', 'bg-green-100', 'text-green-900');
+                btn.classList.add('bg-gray-100', 'text-gray-700');
+            });
+            const activeBtn = document.getElementById(`tool-${tool}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-gray-100', 'text-gray-700');
+                activeBtn.classList.add('ring-2', 'ring-green-600', 'bg-green-100', 'text-green-900');
+            }
+        }
+
+        function selectSeed(cropId) {
+            gameState.selectedSeedId = cropId;
+            selectTool('plant');
+            updateSelectedSeedUI();
+            renderSidePanel();
+        }
+
+        function handlePlotClick(plotIndex) {
+            const plot = gameState.plots[plotIndex];
+            const now = Date.now();
+
+            // Als het gewas klaar is, oogst het altijd direct bij klikken (tenzij schop gebruikt wordt)
+            if (plot.cropId && gameState.selectedTool !== 'shovel') {
+                const elapsed = (now - plot.plantedAt) / 1000;
+                if (elapsed >= plot.duration) {
+                    harvestPlot(plotIndex);
+                    return;
+                }
+            }
+
+            if (gameState.selectedTool === 'plant') {
+                if (plot.cropId !== null) {
+                    showToast("Dit vakje is al bezet!");
+                    return;
+                }
+                const seedId = gameState.selectedSeedId;
+                if (!seedId || !gameState.seedInventory[seedId] || gameState.seedInventory[seedId] <= 0) {
+                    showToast("Geen zaadjes geselecteerd of voorraad op! Koop ze in de winkel.");
+                    return;
+                }
+                const crop = getCropById(seedId);
+                gameState.seedInventory[seedId]--;
+                if (gameState.seedInventory[seedId] <= 0) {
+                    delete gameState.seedInventory[seedId];
+                }
+
+                plot.cropId = crop.id;
+                plot.plantedAt = now;
+                plot.duration = crop.time;
+                plot.watered = false;
+
+                renderGarden();
+                renderSidePanel();
+                saveGame();
+            } 
+            else if (gameState.selectedTool === 'water') {
+                if (!plot.cropId) {
+                    showToast("Plant eerst een zaadje om water te geven.");
+                    return;
+                }
+                if (plot.watered) {
+                    showToast("Deze plant heeft al water gehad!");
+                    return;
+                }
+                plot.watered = true;
+                plot.duration = plot.duration * 0.75; // 25% sneller groeien
+                showToast("💧 Water gegeven! Groeit 25% sneller.");
+                renderGarden();
+                saveGame();
+            } 
+            else if (gameState.selectedTool === 'harvest') {
+                if (!plot.cropId) return;
+                const elapsed = (now - plot.plantedAt) / 1000;
+                if (elapsed >= plot.duration) {
+                    harvestPlot(plotIndex);
+                } else {
+                    showToast("Nog niet klaar om te oogsten!");
+                }
+            } 
+            else if (gameState.selectedTool === 'shovel') {
+                if (!plot.cropId) return;
+                plot.cropId = null;
+                plot.plantedAt = null;
+                plot.duration = 0;
+                plot.watered = false;
+                showToast("🪓 Plant verwijderd.");
+                renderGarden();
+                saveGame();
+            }
+        }
+
+        function harvestPlot(plotIndex) {
+            const plot = gameState.plots[plotIndex];
+            if (!plot.cropId) return;
+
+            const crop = getCropById(plot.cropId);
+            gameState.cropInventory[crop.id] = (gameState.cropInventory[crop.id] || 0) + 1;
+
+            if (!gameState.unlockedDex.includes(crop.id)) {
+                gameState.unlockedDex.push(crop.id);
+                showToast(`✨ Nieuw gewas ontdekt in Zadenboek: ${crop.name}!`);
+            } else {
+                showToast(`🧺 ${crop.emoji} ${crop.name} geoogst! (+${crop.xp} XP)`);
+            }
+
+            addXp(crop.xp);
+
+            plot.cropId = null;
+            plot.plantedAt = null;
+            plot.duration = 0;
+            plot.watered = false;
+
+            renderGarden();
+            renderSidePanel();
+            updateHeader();
+            saveGame();
+        }
+
+        function harvestAll() {
+            const now = Date.now();
+            let count = 0;
+            gameState.plots.forEach((plot, index) => {
+                if (plot.cropId) {
+                    const elapsed = (now - plot.plantedAt) / 1000;
+                    if (elapsed >= plot.duration) {
+                        const crop = getCropById(plot.cropId);
+                        gameState.cropInventory[crop.id] = (gameState.cropInventory[crop.id] || 0) + 1;
+                        if (!gameState.unlockedDex.includes(crop.id)) {
+                            gameState.unlockedDex.push(crop.id);
+                        }
+                        addXp(crop.xp);
+                        plot.cropId = null;
+                        plot.plantedAt = null;
+                        plot.duration = 0;
+                        plot.watered = false;
+                        count++;
+                    }
+                }
+            });
+
+            if (count > 0) {
+                showToast(`✨ ${count} gewassen geoogst!`);
+                renderGarden();
+                renderSidePanel();
+                updateHeader();
+                saveGame();
+            } else {
+                showToast("Er zijn momenteel geen rijpe gewassen.");
+            }
+        }
+
+        function waterAll() {
+            let count = 0;
+            gameState.plots.forEach(plot => {
+                if (plot.cropId && !plot.watered) {
+                    plot.watered = true;
+                    plot.duration = plot.duration * 0.75;
+                    count++;
+                }
+            });
+            if (count > 0) {
+                showToast(`🌧️ ${count} planten water gegeven!`);
+                renderGarden();
+                saveGame();
+            } else {
+                showToast("Geen dorstige planten gevonden.");
+            }
+        }
+
+        function buyPlot() {
+            if (gameState.plots.length >= MAX_PLOTS) {
+                showToast("Je hebt het maximale aantal tuinvakjes bereikt!");
+                return;
+            }
+            const cost = getNextPlotCost();
+            if (gameState.coins < cost) {
+                showToast(`Niet genoeg munten! Je hebt 🪙 ${cost} nodig.`);
+                return;
+            }
+            gameState.coins -= cost;
+            gameState.plots.push({
+                id: gameState.plots.length,
+                cropId: null,
+                plantedAt: null,
+                duration: 0,
+                watered: false
+            });
+            showToast("🌱 Nieuw tuinvakje vrijgespeeld!");
+            updateHeader();
+            renderGarden();
+            saveGame();
+        }
+
+        // ==========================================
+        // 6. WINKEL & INVENTARIS ACTIES
+        // ==========================================
+        function buySeed(cropId, amount = 1) {
+            const crop = getCropById(cropId);
+            const totalCost = crop.cost * amount;
+            if (gameState.coins < totalCost) {
+                showToast("Niet genoeg munten!");
+                return;
+            }
+            gameState.coins -= totalCost;
+            gameState.seedInventory[cropId] = (gameState.seedInventory[cropId] || 0) + amount;
+            gameState.selectedSeedId = cropId;
+            
+            showToast(`Gekocht: ${amount}x ${crop.emoji} ${crop.name} zaadje(s)`);
+            updateHeader();
+            updateSelectedSeedUI();
+            renderSidePanel();
+            saveGame();
+        }
+
+        function sellCrop(cropId, amount = 1) {
+            const current = gameState.cropInventory[cropId] || 0;
+            if (current < amount) return;
+
+            const crop = getCropById(cropId);
+            const earnings = crop.sell * amount;
+
+            gameState.cropInventory[cropId] -= amount;
+            if (gameState.cropInventory[cropId] <= 0) {
+                delete gameState.cropInventory[cropId];
+            }
+            gameState.coins += earnings;
+
+            showToast(`Verkocht: ${amount}x ${crop.emoji} voor 🪙 ${earnings}`);
+            updateHeader();
+            renderSidePanel();
+            saveGame();
+        }
+
+        function sellAllCrops() {
+            let totalEarnings = 0;
+            let totalItems = 0;
+
+            for (const [idStr, qty] of Object.entries(gameState.cropInventory)) {
+                const crop = getCropById(parseInt(idStr));
+                if (crop && qty > 0) {
+                    totalEarnings += crop.sell * qty;
+                    totalItems += qty;
+                }
+            }
+
+            if (totalItems === 0) {
+                showToast("Je hebt geen geoogste gewassen om te verkopen.");
+                return;
+            }
+
+            gameState.cropInventory = {};
+            gameState.coins += totalEarnings;
+            showToast(`💰 Alles verkocht (${totalItems} stuks) voor 🪙 ${totalEarnings}!`);
+            updateHeader();
+            renderSidePanel();
+            saveGame();
+        }
+
+        // ==========================================
+        // 7. UI RENDERING
+        // ==========================================
+        function switchTab(tab) {
+            gameState.activeTab = tab;
+            const tabShop = document.getElementById('tab-shop');
+            const tabInv = document.getElementById('tab-inv');
+            const invSubtabs = document.getElementById('inv-subtabs');
+
+            if (tab === 'shop') {
+                tabShop.className = "py-3.5 font-bold text-green-700 border-b-4 border-green-600 bg-white flex items-center justify-center gap-2 transition";
+                tabInv.className = "py-3.5 font-bold text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition";
+                invSubtabs.classList.add('hidden');
+            } else {
+                tabInv.className = "py-3.5 font-bold text-green-700 border-b-4 border-green-600 bg-white flex items-center justify-center gap-2 transition";
+                tabShop.className = "py-3.5 font-bold text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition";
+                invSubtabs.classList.remove('hidden');
+            }
+            renderSidePanel();
+        }
+
+        function switchInvSubtab(subtab) {
+            gameState.invSubtab = subtab;
+            const btnSeeds = document.getElementById('subtab-seeds');
+            const btnCrops = document.getElementById('subtab-crops');
+            const sellAllBtn = document.getElementById('sell-all-btn');
+
+            if (subtab === 'seeds') {
+                btnSeeds.className = "px-3 py-1 rounded-lg text-xs font-bold bg-green-600 text-white";
+                btnCrops.className = "px-3 py-1 rounded-lg text-xs font-bold bg-gray-200 text-gray-700";
+                sellAllBtn.classList.add('hidden');
+            } else {
+                btnCrops.className = "px-3 py-1 rounded-lg text-xs font-bold bg-amber-500 text-white";
+                btnSeeds.className = "px-3 py-1 rounded-lg text-xs font-bold bg-gray-200 text-gray-700";
+                sellAllBtn.classList.remove('hidden');
+            }
+            renderSidePanel();
+        }
+
+        function updateHeader() {
+            document.getElementById('coins-display').textContent = gameState.coins.toLocaleString('nl-NL');
+            document.getElementById('level-display').textContent = gameState.level;
+            
+            const needed = getXpNeeded(gameState.level);
+            const pct = Math.min(100, (gameState.xp / needed) * 100);
+            document.getElementById('xp-bar').style.width = `${pct}%`;
+
+            document.getElementById('dex-count').textContent = `${gameState.unlockedDex.length}/${CROPS.length}`;
+
+            const buyPlotBtn = document.getElementById('buy-plot-btn');
+            if (gameState.plots.length >= MAX_PLOTS) {
+                buyPlotBtn.textContent = "Max. Tuinvakjes (25/25)";
+                buyPlotBtn.disabled = true;
+                buyPlotBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                document.getElementById('next-plot-cost').textContent = getNextPlotCost().toLocaleString('nl-NL');
+            }
+        }
+
+        function updateSelectedSeedUI() {
+            const badge = document.getElementById('selected-seed-badge');
+            const seedId = gameState.selectedSeedId;
+            const qty = gameState.seedInventory[seedId] || 0;
+
+            if (seedId && qty > 0) {
+                const crop = getCropById(seedId);
+                badge.innerHTML = `<span>${crop.emoji}</span> <span>${crop.name}</span> <span class="bg-green-100 text-green-800 px-1.5 py-0.5 rounded text-xs">x${qty}</span>`;
+            } else {
+                badge.innerHTML = `<span class="text-gray-400">Geen zaadjes op voorraad</span>`;
+            }
+        }
+
+        function renderGarden() {
+            const grid = document.getElementById('garden-grid');
+            const now = Date.now();
+            grid.innerHTML = '';
+
+            gameState.plots.forEach((plot, index) => {
+                const tile = document.createElement('div');
+                tile.onclick = () => handlePlotClick(index);
+
+                if (!plot.cropId) {
+                    // Leeg tuinvakje
+                    tile.className = "plot-tile aspect-square bg-amber-800/80 hover:bg-amber-800 rounded-2xl border-b-4 border-amber-950 flex flex-col items-center justify-center cursor-pointer relative shadow-md";
+                    tile.innerHTML = `
+                        <span class="text-amber-950/40 text-2xl">🟫</span>
+                        <span class="text-[10px] text-amber-200/60 font-semibold mt-1">Leeg vakje</span>
+                    `;
+                } else {
+                    const crop = getCropById(plot.cropId);
+                    const elapsed = (now - plot.plantedAt) / 1000;
+                    const progress = Math.min(1, elapsed / plot.duration);
+                    const isReady = progress >= 1;
+
+                    let visualEmoji = "🌱";
+                    if (progress >= 0.33 && progress < 0.75) visualEmoji = "🌿";
+                    else if (progress >= 0.75 && !isReady) visualEmoji = "🪴";
+                    else if (isReady) visualEmoji = crop.emoji;
+
+                    const bgClass = isReady 
+                        ? "bg-amber-700 ring-4 ring-yellow-400" 
+                        : (plot.watered ? "bg-amber-900" : "bg-amber-800");
+
+                    const remaining = Math.max(0, plot.duration - elapsed);
+
+                    tile.className = `plot-tile aspect-square ${bgClass} rounded-2xl border-b-4 border-amber-950 flex flex-col items-center justify-between p-2 cursor-pointer relative shadow-md overflow-hidden`;
+                    
+                    tile.innerHTML = `
+                        <div class="w-full flex justify-between items-center text-[10px] font-bold text-white/90">
+                            <span class="truncate max-w-[75%]">${crop.name}</span>
+                            ${plot.watered ? '<span title="Water gegeven">💧</span>' : ''}
+                        </div>
+                        
+                        <div class="text-3xl sm:text-4xl my-auto ${isReady ? 'animate-ready drop-shadow-md' : 'transition-transform duration-300'}">
+                            ${visualEmoji}
+                        </div>
+
+                        <div class="w-full">
+                            ${isReady 
+                                ? `<div class="bg-yellow-400 text-amber-950 text-[10px] font-extrabold text-center rounded-full py-0.5 shadow-xs">OOGSTEN!</div>`
+                                : `
+                                    <div class="text-[10px] text-amber-200 text-center font-semibold mb-0.5">${formatTime(remaining)}</div>
+                                    <div class="w-full bg-amber-950 h-1.5 rounded-full overflow-hidden">
+                                        <div class="bg-green-400 h-full transition-all duration-200" style="width: ${progress * 100}%"></div>
+                                    </div>
+                                `
+                            }
+                        </div>
+                    `;
+                }
+                grid.appendChild(tile);
+            });
+        }
+
+        function renderSidePanel() {
+            const container = document.getElementById('panel-content');
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const rarity = document.getElementById('rarity-filter').value;
+
+            // Update tellers voor inventaris
+            const totalSeeds = Object.values(gameState.seedInventory).reduce((a, b) => a + b, 0);
+            const totalCrops = Object.values(gameState.cropInventory).reduce((a, b) => a + b, 0);
+            document.getElementById('total-seeds-count').textContent = totalSeeds;
+            document.getElementById('total-crops-count').textContent = totalCrops;
+
+            container.innerHTML = '';
+
+            if (gameState.activeTab === 'shop') {
+                // WINKEL WEERGAVE
+                const filtered = CROPS.filter(c => {
+                    const matchName = c.name.toLowerCase().includes(search);
+                    const matchRarity = rarity === 'Alle' || c.rarity === rarity;
+                    return matchName && matchRarity;
+                });
+
+                if (filtered.length === 0) {
+                    container.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">Geen zaden gevonden met deze zoekopdracht.</p>`;
+                    return;
+                }
+
+                filtered.forEach(crop => {
+                    const ownedSeeds = gameState.seedInventory[crop.id] || 0;
+                    const canAfford1 = gameState.coins >= crop.cost;
+                    const canAfford5 = gameState.coins >= crop.cost * 5;
+
+                    const card = document.createElement('div');
+                    card.className = `p-2.5 rounded-2xl border-2 rarity-${crop.rarity} flex items-center justify-between gap-2 shadow-2xs`;
+                    card.innerHTML = `
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="text-3xl bg-white w-12 h-12 rounded-xl flex items-center justify-center shadow-2xs shrink-0 border border-gray-100">
+                                ${crop.emoji}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-sm truncate">${crop.name}</span>
+                                    <span class="text-[10px] px-1.5 py-0.2 rounded-full font-semibold badge-${crop.rarity}">${crop.rarity}</span>
+                                </div>
+                                <div class="text-xs text-gray-600 flex flex-wrap gap-x-2 mt-0.5">
+                                    <span>⏱️ ${crop.time}s</span>
+                                    <span>💰 Verkoop: 🪙${crop.sell}</span>
+                                    <span class="text-green-700 font-semibold">In bezit: ${ownedSeeds}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-1 shrink-0">
+                            <button onclick="buySeed(${crop.id}, 1)" ${!canAfford1 ? 'disabled' : ''} class="${canAfford1 ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'} px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                                Koop 1 (🪙${crop.cost})
+                            </button>
+                            <button onclick="buySeed(${crop.id}, 5)" ${!canAfford5 ? 'disabled' : ''} class="${canAfford5 ? 'bg-green-100 hover:bg-green-200 text-green-800 border border-green-300' : 'bg-gray-100 text-gray-300 cursor-not-allowed'} px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition">
+                                +5 (🪙${crop.cost * 5})
+                            </button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } else {
+                // INVENTARIS WEERGAVE
+                if (gameState.invSubtab === 'seeds') {
+                    const seedIds = Object.keys(gameState.seedInventory).map(Number);
+                    const filtered = CROPS.filter(c => {
+                        if (!seedIds.includes(c.id)) return false;
+                        const matchName = c.name.toLowerCase().includes(search);
+                        const matchRarity = rarity === 'Alle' || c.rarity === rarity;
+                        return matchName && matchRarity;
+                    });
+
+                    if (filtered.length === 0) {
+                        container.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">Geen zaadjes in je inventaris. Koop nieuwe in de winkel!</p>`;
+                        return;
+                    }
+
+                    filtered.forEach(crop => {
+                        const qty = gameState.seedInventory[crop.id];
+                        const isSelected = gameState.selectedSeedId === crop.id;
+
+                        const card = document.createElement('div');
+                        card.className = `p-2.5 rounded-2xl border-2 ${isSelected ? 'border-green-600 bg-green-50 ring-2 ring-green-300' : `rarity-${crop.rarity}`} flex items-center justify-between gap-2`;
+                        card.innerHTML = `
+                            <div class="flex items-center gap-2.5">
+                                <div class="text-3xl bg-white w-11 h-11 rounded-xl flex items-center justify-center shadow-2xs">
+                                    ${crop.emoji}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold text-sm">${crop.name}</span>
+                                        <span class="bg-gray-800 text-white text-xs px-2 py-0.5 rounded-full font-bold">x${qty}</span>
+                                    </div>
+                                    <div class="text-xs text-gray-500">Groeitijd: ${crop.time}s • Waarde: 🪙${crop.sell}</div>
+                                </div>
+                            </div>
+                            <button onclick="selectSeed(${crop.id})" class="${isSelected ? 'bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                                ${isSelected ? '✓ Geselecteerd' : 'Selecteer'}
+                            </button>
+                        `;
+                        container.appendChild(card);
+                    });
+                } else {
+                    // GEOOGSTE GEWASSEN
+                    const cropIds = Object.keys(gameState.cropInventory).map(Number);
+                    const filtered = CROPS.filter(c => {
+                        if (!cropIds.includes(c.id)) return false;
+                        const matchName = c.name.toLowerCase().includes(search);
+                        const matchRarity = rarity === 'Alle' || c.rarity === rarity;
+                        return matchName && matchRarity;
+                    });
+
+                    if (filtered.length === 0) {
+                        container.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">Nog geen geoogste gewassen op voorraad.</p>`;
+                        return;
+                    }
+
+                    filtered.forEach(crop => {
+                        const qty = gameState.cropInventory[crop.id];
+                        const card = document.createElement('div');
+                        card.className = `p-2.5 rounded-2xl border-2 rarity-${crop.rarity} flex items-center justify-between gap-2`;
+                        card.innerHTML = `
+                            <div class="flex items-center gap-2.5">
+                                <div class="text-3xl bg-white w-11 h-11 rounded-xl flex items-center justify-center shadow-2xs">
+                                    ${crop.emoji}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="font-bold text-sm">${crop.name}</span>
+                                        <span class="bg-amber-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">x${qty}</span>
+                                    </div>
+                                    <div class="text-xs text-gray-600">Verkoopwaarde: 🪙${crop.sell} per stuk</div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col gap-1">
+                                <button onclick="sellCrop(${crop.id}, 1)" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                                    Verkoop 1 (🪙${crop.sell})
+                                </button>
+                                ${qty > 1 ? `
+                                <button onclick="sellCrop(${crop.id}, ${qty})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition">
+                                    Alles (🪙${crop.sell * qty})
+                                </button>` : ''}
+                            </div>
+                        `;
+                        container.appendChild(card);
+                    });
+                }
+            }
+        }
+
+        // ==========================================
+        // 8. ZADENBOEK MODAL
+        // ==========================================
+        function openDexModal() {
+            const modal = document.getElementById('dex-modal');
+            const grid = document.getElementById('dex-grid');
+            document.getElementById('dex-modal-progress').textContent = `${gameState.unlockedDex.length} / ${CROPS.length} Ontdekt`;
+            
+            grid.innerHTML = '';
+            CROPS.forEach(crop => {
+                const unlocked = gameState.unlockedDex.includes(crop.id);
+                const item = document.createElement('div');
+                item.className = `p-2.5 rounded-2xl border-2 text-center flex flex-col items-center justify-center ${unlocked ? `rarity-${crop.rarity}` : 'border-gray-200 bg-gray-100 opacity-60'}`;
+                
+                if (unlocked) {
+                    item.innerHTML = `
+                        <div class="text-3xl mb-1">${crop.emoji}</div>
+                        <div class="font-bold text-xs truncate w-full">${crop.name}</div>
+                        <span class="text-[9px] px-1.5 py-0.2 rounded-full mt-1 badge-${crop.rarity}">${crop.rarity}</span>
+                        <div class="text-[10px] text-gray-500 mt-1">Waarde: 🪙${crop.sell}</div>
+                    `;
+                } else {
+                    item.innerHTML = `
+                        <div class="text-3xl mb-1 grayscale opacity-40">❓</div>
+                        <div class="font-bold text-xs text-gray-400">???</div>
+                        <span class="text-[9px] px-1.5 py-0.2 rounded-full mt-1 bg-gray-300 text-gray-600">${crop.rarity}</span>
+                    `;
+                }
+                grid.appendChild(item);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDexModal() {
+            const modal = document.getElementById('dex-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 9. INITIALISATIE & GAME LOOP
+        // ==========================================
+        loadGame();
+        updateHeader();
+        updateSelectedSeedUI();
+        renderGarden();
+        renderSidePanel();
+
+        // Update de tuin elke 250ms voor vloeiende voortgangsbalken en timers
+        setInterval(() => {
+            renderGarden();
+        }, 250);
+
+    </script>
+</body>
+</html>
+
+
