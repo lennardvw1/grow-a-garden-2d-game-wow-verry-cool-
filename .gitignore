@@ -1,0 +1,5 @@
+node_modules/
+.env
+.env.*
+garden-server-data.json
+garden-server-data.json.tmp

@@ -101,6 +101,8 @@
                     <span class="hidden sm:inline">Zadenboek</span>
                     <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/110</span>
                 </button>
+                <button id="account-button" class="bg-green-800 hover:bg-green-900 px-3 py-1.5 rounded-full text-sm font-semibold transition">Inloggen</button>
+                <button id="admin-menu-button" class="hidden bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-full text-sm font-semibold transition">Beheer</button>
             </div>
         </div>
     </header>
@@ -191,6 +193,13 @@
                         <option value="Mythisch">Mythisch</option>
                     </select>
                 </div>
+
+                <div id="shop-refresh-status" class="flex items-center justify-between text-xs font-semibold text-green-800">
+                    <span>🔄 Nieuwe voorraad over <span id="shop-refresh-timer" class="tabular-nums">05:00</span></span>
+                    <button onclick="buyShopRestock()" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap">
+                        Nu aanvullen (🪙300)
+                    </button>
+                </div>
                 
                 <!-- Inventaris Sub-tabs (alleen zichtbaar in Inventaris) -->
                 <div id="inv-subtabs" class="hidden flex items-center justify-between pt-1">
@@ -210,6 +219,56 @@
             </div>
         </div>
     </main>
+
+    <div id="auth-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+        <section class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <header class="bg-green-700 text-white px-5 py-4 flex items-center justify-between">
+                <h2 class="text-lg font-bold">Spelernaam</h2>
+                <button id="auth-close" class="text-white/90 hover:text-white text-xl" aria-label="Sluiten">✕</button>
+            </header>
+            <form id="auth-form" class="p-5 flex flex-col gap-3">
+                <input id="auth-email" type="email" autocomplete="email" required placeholder="E-mailadres" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                <button type="submit" class="self-start bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded-lg font-semibold">Doorgaan</button>
+                <p id="auth-status" class="text-sm text-gray-600" role="status"></p>
+            </form>
+        </section>
+    </div>
+
+    <div id="admin-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+        <section class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <header class="bg-red-700 text-white px-5 py-4 flex items-center justify-between">
+                <h2 class="text-lg font-bold">Adminbeheer</h2>
+                <button id="admin-close" class="text-white/90 hover:text-white text-xl" aria-label="Sluiten">✕</button>
+            </header>
+            <div class="p-4 overflow-y-auto space-y-6">
+                <section>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="font-bold text-gray-800">Winkelvoorraad op dit apparaat</h3>
+                        <button id="admin-save-stock" class="bg-green-700 hover:bg-green-800 text-white px-3 py-2 rounded-lg text-sm font-semibold">Voorraad opslaan</button>
+                    </div>
+                    <div id="admin-stock-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                </section>
+                <section class="border-t border-gray-200 pt-4">
+                    <h3 class="font-bold text-gray-800 mb-3">Munten instellen</h3>
+                    <form id="admin-coins-form" class="flex flex-wrap items-center gap-2">
+                        <label for="admin-coins-input" class="text-sm font-medium text-gray-700">Nieuw saldo</label>
+                        <input id="admin-coins-input" type="number" min="0" max="1000000000" step="1" required class="w-36 px-3 py-2 border border-gray-300 rounded-lg">
+                        <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 px-3 py-2 rounded-lg text-sm font-semibold">Coins instellen</button>
+                    </form>
+                </section>
+                <section class="border-t border-gray-200 pt-4">
+                    <h3 class="font-bold text-gray-800 mb-3">Zaden aan dit spel geven</h3>
+                    <form id="admin-grant-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="grant-crop" required class="px-3 py-2 border border-gray-300 rounded-lg bg-white"></select>
+                        <input id="grant-amount" type="number" min="1" max="999" value="1" required class="px-3 py-2 border border-gray-300 rounded-lg">
+                        <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-lg font-semibold">Geef zaden</button>
+                    </form>
+                    <p class="text-xs text-gray-500 mt-2">Zaden worden toegevoegd aan deze lokale save.</p>
+                </section>
+                <p id="admin-status" class="text-sm text-gray-600" role="status"></p>
+            </div>
+        </section>
+    </div>
 
     <!-- Zadenboek Modal -->
     <div id="dex-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
@@ -376,6 +435,9 @@
             selectedSeedId: 1,
             activeTab: 'shop', // 'shop', 'inv'
             invSubtab: 'seeds', // 'seeds', 'crops'
+            shopStock: {},
+            shopRefreshAt: 0,
+            cloudGrantApplied: {},
             seedInventory: { 1: 3, 7: 2 }, // Start met 3 Wortelzaadjes & 2 Tarwezaadjes
             cropInventory: {},
             unlockedDex: [],
@@ -390,13 +452,25 @@
         };
 
         const MAX_PLOTS = 25;
+        const SHOP_REFRESH_MS = 5 * 60 * 1000;
+        const shopRestockSfx = new Audio('./Grow%20a%20Garden%20Notification%20SFX.mp3');
+
+        function playShopRestockSfx() {
+            shopRestockSfx.currentTime = 0;
+            shopRestockSfx.play().catch(() => {});
+        }
 
         // ==========================================
         // 3. OPSLAG (LOCALSTORAGE)
         // ==========================================
+        function getGameSaveKey() {
+            const email = (localStorage.getItem('growAGardenLocalEmail_v1') || '').trim().toLowerCase();
+            return email ? `growAGardenSave_v1_${encodeURIComponent(email)}` : 'growAGardenSave_v1';
+        }
+
         function saveGame() {
             try {
-                localStorage.setItem('growAGardenSave_v1', JSON.stringify(gameState));
+                localStorage.setItem(getGameSaveKey(), JSON.stringify(gameState));
             } catch (e) {
                 console.warn("Kon spel niet opslaan:", e);
             }
@@ -404,7 +478,7 @@
 
         function loadGame() {
             try {
-                const saved = localStorage.getItem('growAGardenSave_v1');
+                const saved = localStorage.getItem(getGameSaveKey());
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     gameState = { ...gameState, ...parsed };
@@ -419,6 +493,73 @@
         // ==========================================
         function getCropById(id) {
             return CROPS.find(c => c.id === id);
+        }
+
+        function generateShopStock() {
+            const stock = {};
+            const availability = {
+                Gewoon: 1,
+                Ongewoon: 1,
+                Zeldzaam: 0.75,
+                Episch: 0.55,
+                Legendarisch: 0.35,
+                Mythisch: 0.2
+            };
+            const quantities = {
+                Gewoon: [8, 15],
+                Ongewoon: [3, 8],
+                Zeldzaam: [1, 4],
+                Episch: [1, 2],
+                Legendarisch: [1, 2],
+                Mythisch: [1, 1]
+            };
+
+            CROPS.forEach(crop => {
+                const [min, max] = quantities[crop.rarity];
+                stock[crop.id] = Math.random() < availability[crop.rarity]
+                    ? min + Math.floor(Math.random() * (max - min + 1))
+                    : 0;
+            });
+            return stock;
+        }
+
+        function refreshShopStockIfNeeded() {
+            if (gameState.shopRefreshAt > Date.now() && gameState.shopStock && Object.keys(gameState.shopStock).length) {
+                return false;
+            }
+            gameState.shopStock = generateShopStock();
+            gameState.shopRefreshAt = Date.now() + SHOP_REFRESH_MS;
+            saveGame();
+            return true;
+        }
+
+        function updateShopRefreshTimer() {
+            if (refreshShopStockIfNeeded()) {
+                playShopRestockSfx();
+                renderSidePanel();
+                showToast("🔄 De winkelvoorraad is vernieuwd!");
+            }
+            const remaining = Math.max(0, gameState.shopRefreshAt - Date.now());
+            const minutes = Math.floor(remaining / 60000).toString().padStart(2, '0');
+            const seconds = Math.floor((remaining % 60000) / 1000).toString().padStart(2, '0');
+            document.getElementById('shop-refresh-timer').textContent = `${minutes}:${seconds}`;
+        }
+
+        function buyShopRestock() {
+            const cost = 300;
+            if (gameState.coins < cost) {
+                showToast(`Niet genoeg munten! Je hebt 🪙 ${cost} nodig.`);
+                return;
+            }
+            gameState.shopStock = generateShopStock();
+            gameState.shopRefreshAt = Date.now() + SHOP_REFRESH_MS;
+            playShopRestockSfx();
+            gameState.coins -= cost;
+            showToast("🔄 De winkel is aangevuld voor 🪙 300!");
+            updateHeader();
+            updateShopRefreshTimer();
+            renderSidePanel();
+            saveGame();
         }
 
         function getNextPlotCost() {
@@ -663,12 +804,22 @@
         // 6. WINKEL & INVENTARIS ACTIES
         // ==========================================
         function buySeed(cropId, amount = 1) {
+            if (refreshShopStockIfNeeded()) {
+                renderSidePanel();
+                showToast("De voorraad is vernieuwd. Kies opnieuw uit de winkel.");
+                return;
+            }
             const crop = getCropById(cropId);
+            if (!crop || amount < 1 || (gameState.shopStock[cropId] || 0) < amount) {
+                showToast("Niet genoeg voorraad! De winkel wordt over 5 minuten aangevuld.");
+                return;
+            }
             const totalCost = crop.cost * amount;
             if (gameState.coins < totalCost) {
                 showToast("Niet genoeg munten!");
                 return;
             }
+            gameState.shopStock[cropId] -= amount;
             gameState.coins -= totalCost;
             gameState.seedInventory[cropId] = (gameState.seedInventory[cropId] || 0) + amount;
             gameState.selectedSeedId = cropId;
@@ -732,15 +883,18 @@
             const tabShop = document.getElementById('tab-shop');
             const tabInv = document.getElementById('tab-inv');
             const invSubtabs = document.getElementById('inv-subtabs');
+            const shopRefreshStatus = document.getElementById('shop-refresh-status');
 
             if (tab === 'shop') {
                 tabShop.className = "py-3.5 font-bold text-green-700 border-b-4 border-green-600 bg-white flex items-center justify-center gap-2 transition";
                 tabInv.className = "py-3.5 font-bold text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition";
                 invSubtabs.classList.add('hidden');
+                shopRefreshStatus.classList.remove('hidden');
             } else {
                 tabInv.className = "py-3.5 font-bold text-green-700 border-b-4 border-green-600 bg-white flex items-center justify-center gap-2 transition";
                 tabShop.className = "py-3.5 font-bold text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition";
                 invSubtabs.classList.remove('hidden');
+                shopRefreshStatus.classList.add('hidden');
             }
             renderSidePanel();
         }
@@ -886,8 +1040,9 @@
 
                 filtered.forEach(crop => {
                     const ownedSeeds = gameState.seedInventory[crop.id] || 0;
-                    const canAfford1 = gameState.coins >= crop.cost;
-                    const canAfford5 = gameState.coins >= crop.cost * 5;
+                    const stock = gameState.shopStock[crop.id] || 0;
+                    const canBuy1 = stock >= 1 && gameState.coins >= crop.cost;
+                    const canBuy5 = stock >= 5 && gameState.coins >= crop.cost * 5;
 
                     const card = document.createElement('div');
                     card.className = `p-2.5 rounded-2xl border-2 rarity-${crop.rarity} flex items-center justify-between gap-2 shadow-2xs`;
@@ -906,14 +1061,15 @@
                                     <span>💰 Verkoop: 🪙${crop.sell}</span>
                                     <span class="text-green-700 font-semibold">In bezit: ${ownedSeeds}</span>
                                 </div>
+                                <div class="mt-0.5 text-xs ${stock > 0 ? 'text-amber-700 font-semibold' : 'text-red-600 font-semibold'}">Voorraad: ${stock}</div>
                             </div>
                         </div>
 
                         <div class="flex flex-col gap-1 shrink-0">
-                            <button onclick="buySeed(${crop.id}, 1)" ${!canAfford1 ? 'disabled' : ''} class="${canAfford1 ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'} px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                            <button onclick="buySeed(${crop.id}, 1)" ${!canBuy1 ? 'disabled' : ''} class="${canBuy1 ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'} px-2.5 py-1 rounded-lg text-xs font-bold transition">
                                 Koop 1 (🪙${crop.cost})
                             </button>
-                            <button onclick="buySeed(${crop.id}, 5)" ${!canAfford5 ? 'disabled' : ''} class="${canAfford5 ? 'bg-green-100 hover:bg-green-200 text-green-800 border border-green-300' : 'bg-gray-100 text-gray-300 cursor-not-allowed'} px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition">
+                            <button onclick="buySeed(${crop.id}, 5)" ${!canBuy5 ? 'disabled' : ''} class="${canBuy5 ? 'bg-green-100 hover:bg-green-200 text-green-800 border border-green-300' : 'bg-gray-100 text-gray-300 cursor-not-allowed'} px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition">
                                 +5 (🪙${crop.cost * 5})
                             </button>
                         </div>
@@ -1050,20 +1206,177 @@
             modal.classList.remove('flex');
         }
 
+        window.gameAdminBridge = {
+            getCrops: () => CROPS.map(({ id, name, emoji }) => ({ id, name, emoji })),
+            getShopStock: () => ({ ...gameState.shopStock }),
+            getCoins: () => gameState.coins,
+            setCoins: amount => {
+                if (!Number.isSafeInteger(amount) || amount < 0 || amount > 1000000000) return false;
+                gameState.coins = amount;
+                updateHeader();
+                saveGame();
+                return true;
+            },
+            saveShopStock: stock => {
+                gameState.shopStock = stock;
+                gameState.shopRefreshAt = Date.now() + SHOP_REFRESH_MS;
+                renderSidePanel();
+                updateShopRefreshTimer();
+                saveGame();
+            },
+            grantSeeds: (cropId, amount) => {
+                gameState.seedInventory[cropId] = (gameState.seedInventory[cropId] || 0) + amount;
+                updateSelectedSeedUI();
+                renderSidePanel();
+                saveGame();
+            },
+            playRestockSfx: playShopRestockSfx
+        };
+
         // ==========================================
         // 9. INITIALISATIE & GAME LOOP
         // ==========================================
         loadGame();
+        refreshShopStockIfNeeded();
         updateHeader();
         updateSelectedSeedUI();
         renderGarden();
         renderSidePanel();
+        updateShopRefreshTimer();
 
         // Update de tuin elke 250ms voor vloeiende voortgangsbalken en timers
         setInterval(() => {
             renderGarden();
         }, 250);
 
+        setInterval(updateShopRefreshTimer, 1000);
+
+    </script>
+    <script>
+        (() => {
+            const ADMIN_EMAIL = 'lennard.van.westrenen@gmail.com';
+            const EMAIL_KEY = 'growAGardenLocalEmail_v1';
+            const authModal = document.getElementById('auth-modal');
+            const adminModal = document.getElementById('admin-modal');
+            const authForm = document.getElementById('auth-form');
+            const authEmail = document.getElementById('auth-email');
+            const authStatus = document.getElementById('auth-status');
+            const adminStatus = document.getElementById('admin-status');
+            const accountButton = document.getElementById('account-button');
+            const adminButton = document.getElementById('admin-menu-button');
+
+            function showModal(modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function hideModal(modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            function currentEmail() {
+                return (localStorage.getItem(EMAIL_KEY) || '').trim().toLowerCase();
+            }
+
+            function updateAccountUI() {
+                const email = currentEmail();
+                accountButton.textContent = email ? `👤 ${email}` : 'Inloggen';
+                adminButton.classList.toggle('hidden', email !== ADMIN_EMAIL);
+            }
+
+            function renderAdminControls() {
+                const stock = gameAdminBridge.getShopStock();
+                const stockList = document.getElementById('admin-stock-list');
+                const cropSelect = document.getElementById('grant-crop');
+                document.getElementById('admin-coins-input').value = gameAdminBridge.getCoins();
+                stockList.replaceChildren();
+                cropSelect.replaceChildren();
+
+                gameAdminBridge.getCrops().forEach(crop => {
+                    const row = document.createElement('label');
+                    row.className = 'flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm';
+                    row.innerHTML = `<span class="min-w-0 truncate">${crop.emoji} ${crop.name}</span><input data-stock-id="${crop.id}" type="number" min="0" max="9999" value="${stock[crop.id] || 0}" class="w-20 px-2 py-1 border border-gray-300 rounded-md text-right">`;
+                    stockList.appendChild(row);
+
+                    const option = document.createElement('option');
+                    option.value = crop.id;
+                    option.textContent = `${crop.emoji} ${crop.name}`;
+                    cropSelect.appendChild(option);
+                });
+            }
+
+            accountButton.addEventListener('click', () => {
+                authEmail.value = currentEmail();
+                authStatus.textContent = '';
+                showModal(authModal);
+            });
+
+            document.getElementById('auth-close').addEventListener('click', () => hideModal(authModal));
+            document.getElementById('admin-close').addEventListener('click', () => hideModal(adminModal));
+
+            authForm.addEventListener('submit', event => {
+                event.preventDefault();
+                const email = authEmail.value.trim().toLowerCase();
+                localStorage.setItem(EMAIL_KEY, email);
+                updateAccountUI();
+                hideModal(authModal);
+                authStatus.textContent = email === ADMIN_EMAIL
+                    ? 'Adminmenu ingeschakeld op dit apparaat.'
+                    : 'E-mailadres lokaal opgeslagen.';
+                if (email === ADMIN_EMAIL) renderAdminControls();
+                saveGame();
+            });
+
+            adminButton.addEventListener('click', () => {
+                if (currentEmail() !== ADMIN_EMAIL) return;
+                renderAdminControls();
+                adminStatus.textContent = '';
+                showModal(adminModal);
+            });
+
+            document.getElementById('admin-save-stock').addEventListener('click', () => {
+                const stock = {};
+                document.querySelectorAll('[data-stock-id]').forEach(input => {
+                    const quantity = Number(input.value);
+                    if (Number.isInteger(quantity) && quantity >= 0 && quantity <= 9999) {
+                        stock[input.dataset.stockId] = quantity;
+                    }
+                });
+                if (Object.keys(stock).length !== gameAdminBridge.getCrops().length) {
+                    adminStatus.textContent = 'Controleer de voorraadwaarden; gebruik hele getallen van 0 tot 9999.';
+                    return;
+                }
+                gameAdminBridge.saveShopStock(stock);
+                adminStatus.textContent = 'Lokale winkelvoorraad opgeslagen.';
+            });
+
+            document.getElementById('admin-coins-form').addEventListener('submit', event => {
+                event.preventDefault();
+                if (currentEmail() !== ADMIN_EMAIL) return;
+                const amount = Number(document.getElementById('admin-coins-input').value);
+                if (!gameAdminBridge.setCoins(amount)) {
+                    adminStatus.textContent = 'Vul een heel bedrag in van 0 tot 1.000.000.000.';
+                    return;
+                }
+                adminStatus.textContent = `Munten ingesteld op ${amount.toLocaleString('nl-NL')}.`;
+            });
+
+            document.getElementById('admin-grant-form').addEventListener('submit', event => {
+                event.preventDefault();
+                if (currentEmail() !== ADMIN_EMAIL) return;
+                const cropId = Number(document.getElementById('grant-crop').value);
+                const amount = Number(document.getElementById('grant-amount').value);
+                if (!Number.isInteger(amount) || amount < 1 || amount > 999) {
+                    adminStatus.textContent = 'Kies een hoeveelheid tussen 1 en 999.';
+                    return;
+                }
+                gameAdminBridge.grantSeeds(cropId, amount);
+                adminStatus.textContent = `${amount} zaadje(s) toegevoegd aan dit spel.`;
+            });
+
+            updateAccountUI();
+        })();
     </script>
 </body>
 </html>
