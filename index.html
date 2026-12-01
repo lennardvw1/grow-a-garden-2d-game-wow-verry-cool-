@@ -130,12 +130,15 @@
                     </button>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center justify-end gap-2">
                     <button onclick="harvestAll()" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-xl font-semibold text-sm shadow-sm transition flex items-center gap-1">
                         <span>✨</span> Alles Oogsten
                     </button>
                     <button onclick="waterAll()" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 rounded-xl font-semibold text-sm shadow-sm transition flex items-center gap-1">
                         <span>🌧️</span> Alles Water
+                    </button>
+                    <button id="buy-plot-btn" onclick="buyPlot()" class="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl shadow transition">
+                        + Vakje 🪙<span id="next-plot-cost">150</span>
                     </button>
                 </div>
             </div>
@@ -148,10 +151,29 @@
                         <span>Geen geselecteerd</span>
                     </span>
                 </div>
-                <button id="buy-plot-btn" onclick="buyPlot()" class="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg shadow transition">
-                    + Nieuw Vakje (🪙 <span id="next-plot-cost">150</span>)
-                </button>
             </div>
+
+            <section id="auto-plant-panel" class="bg-white border border-green-200 rounded-xl p-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-green-800">🤖 Auto-Plant</h3>
+                        <p id="auto-plant-status" class="text-[11px] text-gray-500">Plant langzaam je beste zaden automatisch.</p>
+                    </div>
+                    <button id="auto-plant-buy" class="bg-green-700 hover:bg-green-800 text-white px-2.5 py-1 rounded-lg text-xs font-bold">Koop (🪙1.500)</button>
+                </div>
+                <div id="auto-plant-controls" class="hidden mt-2 space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="auto-plant-toggle" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-2.5 py-1 rounded-lg text-xs font-bold">Auto-Plant: Uit</button>
+                        <button id="auto-plant-speed-down" type="button" title="Langzamer" aria-label="Langzamer planten" class="bg-gray-200 hover:bg-gray-300 text-gray-800 w-8 h-8 rounded-lg text-sm font-bold">←</button>
+                        <button id="auto-plant-speed-up" type="button" title="Sneller of upgrade kopen" aria-label="Sneller planten" class="bg-lime-600 hover:bg-lime-700 text-white w-8 h-8 rounded-lg text-sm font-bold">→</button>
+                        <span id="auto-plant-speed-info" class="text-[11px] text-gray-600"></span>
+                    </div>
+                    <details>
+                        <summary id="auto-plant-exclude-summary" class="cursor-pointer text-xs font-semibold text-gray-700">Zaden uitsluiten</summary>
+                        <div id="auto-plant-seed-list" class="mt-1 max-h-36 overflow-y-auto grid grid-cols-2 gap-x-2 gap-y-1 rounded-lg border border-gray-200 p-2"></div>
+                    </details>
+                </div>
+            </section>
 
             <!-- De Tuin Grid -->
             <div class="bg-amber-900/10 p-4 rounded-3xl border-4 border-amber-800/20 shadow-inner flex-1 flex flex-col justify-center">
@@ -200,16 +222,19 @@
                         Nu aanvullen (🪙300)
                     </button>
                 </div>
-                
+
                 <!-- Inventaris Sub-tabs (alleen zichtbaar in Inventaris) -->
                 <div id="inv-subtabs" class="hidden flex items-center justify-between pt-1">
                     <div class="flex gap-2">
                         <button id="subtab-seeds" onclick="switchInvSubtab('seeds')" class="px-3 py-1 rounded-lg text-xs font-bold bg-green-600 text-white">Zaden (<span id="total-seeds-count">0</span>)</button>
                         <button id="subtab-crops" onclick="switchInvSubtab('crops')" class="px-3 py-1 rounded-lg text-xs font-bold bg-gray-200 text-gray-700">Geoogst (<span id="total-crops-count">0</span>)</button>
                     </div>
-                    <button id="sell-all-btn" onclick="sellAllCrops()" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-lg text-xs font-bold shadow-xs transition">
-                        Verkoop Alles
-                    </button>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5">
+                        <button id="auto-sell-toggle" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-2.5 py-1 rounded-lg text-xs font-bold transition">Auto-Sell: Uit</button>
+                        <button id="sell-all-btn" onclick="sellAllCrops()" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-lg text-xs font-bold shadow-xs transition">
+                            Verkoop Alles
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -249,10 +274,18 @@
                     <div id="admin-stock-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
                 </section>
                 <section class="border-t border-gray-200 pt-4">
+                    <h3 class="font-bold text-gray-800 mb-3">Tuinacties</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button id="admin-plant-best" class="bg-green-700 hover:bg-green-800 text-white px-3 py-2 rounded-lg text-sm font-semibold">Plant Best</button>
+                        <button id="admin-grow-all" class="bg-lime-600 hover:bg-lime-700 text-white px-3 py-2 rounded-lg text-sm font-semibold">Grow All</button>
+                        <button id="admin-auto-harvest" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-lg text-sm font-semibold">Auto-Oogst: Uit</button>
+                    </div>
+                </section>
+                <section class="border-t border-gray-200 pt-4">
                     <h3 class="font-bold text-gray-800 mb-3">Munten instellen</h3>
                     <form id="admin-coins-form" class="flex flex-wrap items-center gap-2">
                         <label for="admin-coins-input" class="text-sm font-medium text-gray-700">Nieuw saldo</label>
-                        <input id="admin-coins-input" type="number" min="0" max="1000000000" step="1" required class="w-36 px-3 py-2 border border-gray-300 rounded-lg">
+                        <input id="admin-coins-input" type="text" inputmode="numeric" pattern="[0-9]+" autocomplete="off" required class="w-44 px-3 py-2 border border-gray-300 rounded-lg">
                         <button type="submit" class="bg-yellow-500 hover:bg-yellow-600 text-gray-900 px-3 py-2 rounded-lg text-sm font-semibold">Coins instellen</button>
                     </form>
                 </section>
@@ -260,7 +293,7 @@
                     <h3 class="font-bold text-gray-800 mb-3">Zaden aan dit spel geven</h3>
                     <form id="admin-grant-form" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <select id="grant-crop" required class="px-3 py-2 border border-gray-300 rounded-lg bg-white"></select>
-                        <input id="grant-amount" type="number" min="1" max="999" value="1" required class="px-3 py-2 border border-gray-300 rounded-lg">
+                        <input id="grant-amount" type="number" min="1" value="1" required class="px-3 py-2 border border-gray-300 rounded-lg">
                         <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-2 rounded-lg font-semibold">Geef zaden</button>
                     </form>
                     <p class="text-xs text-gray-500 mt-2">Zaden worden toegevoegd aan deze lokale save.</p>
@@ -428,15 +461,25 @@
         // 2. SPEL STATUS (STATE)
         // ==========================================
         let gameState = {
-            coins: 100,
+            coins: '100',
             xp: 0,
             level: 1,
             selectedTool: 'plant', // 'plant', 'water', 'harvest', 'shovel'
             selectedSeedId: 1,
             activeTab: 'shop', // 'shop', 'inv'
             invSubtab: 'seeds', // 'seeds', 'crops'
+            autoSellCrops: false,
+            autoHarvest: false,
             shopStock: {},
             shopRefreshAt: 0,
+            autoPlant: {
+                owned: false,
+                enabled: false,
+                speedLevel: 0,
+                speedUpgrades: 0,
+                excludedSeedIds: [],
+                lastPlantAt: 0
+            },
             cloudGrantApplied: {},
             seedInventory: { 1: 3, 7: 2 }, // Start met 3 Wortelzaadjes & 2 Tarwezaadjes
             cropInventory: {},
@@ -451,8 +494,12 @@
             ]
         };
 
-        const MAX_PLOTS = 25;
+        const MAX_PLOTS = 100;
         const SHOP_REFRESH_MS = 5 * 60 * 1000;
+        const AUTO_PLANT_BASE_MS = 20000;
+        const AUTO_PLANT_MIN_MS = 100;
+        const AUTO_PLANT_MAX_SPEED = 15;
+        const AUTO_PLANT_COST = 1500;
         const shopRestockSfx = new Audio('./Grow%20a%20Garden%20Notification%20SFX.mp3');
 
         function playShopRestockSfx() {
@@ -466,6 +513,72 @@
         function getGameSaveKey() {
             const email = (localStorage.getItem('growAGardenLocalEmail_v1') || '').trim().toLowerCase();
             return email ? `growAGardenSave_v1_${encodeURIComponent(email)}` : 'growAGardenSave_v1';
+        }
+
+        function parseCoinBalance(value) {
+            if (typeof value === 'bigint') return value >= 0n ? value : null;
+            if (typeof value === 'number') {
+                return Number.isFinite(value) && Number.isInteger(value) && value >= 0 ? BigInt(value) : null;
+            }
+            const text = String(value ?? '').trim();
+            return /^\d+$/.test(text) ? BigInt(text) : null;
+        }
+
+        function getCoinBalance() {
+            return parseCoinBalance(gameState.coins) ?? 0n;
+        }
+
+        function setCoinBalance(value) {
+            gameState.coins = value.toString();
+        }
+
+        function canAffordCoins(cost) {
+            return getCoinBalance() >= BigInt(Math.floor(cost));
+        }
+
+        function spendCoins(cost) {
+            const amount = BigInt(Math.floor(cost));
+            const balance = getCoinBalance();
+            if (balance < amount) return false;
+            setCoinBalance(balance - amount);
+            return true;
+        }
+
+        function addCoins(amount) {
+            const value = typeof amount === 'bigint' ? amount : BigInt(Math.floor(amount));
+            setCoinBalance(getCoinBalance() + value);
+        }
+
+        function formatCompactNumber(value) {
+            const amount = typeof value === 'bigint' ? value : BigInt(Math.floor(value));
+            const suffixes = ['', 'k', 'm', 'b', 't', 'q', 'Q', 's', 'S', 'o', 'n', 'd'];
+            if (amount < 1000n) return amount.toLocaleString('nl-NL');
+
+            const digits = amount.toString();
+            const group = Math.floor((digits.length - 1) / 3);
+            if (group >= suffixes.length) {
+                const scale = 10n ** BigInt(digits.length - 1);
+                const rounded = (amount * 10n + scale / 2n) / scale;
+                const whole = rounded / 10n;
+                const fraction = rounded % 10n;
+                return `${whole}${fraction ? `,${fraction}` : ''}e${digits.length - 1}`;
+            }
+
+            let suffixIndex = group;
+            let scale = 10n ** BigInt(suffixIndex * 3);
+            let rounded = (amount * 10n + scale / 2n) / scale;
+            if (rounded >= 10000n && suffixIndex < suffixes.length - 1) {
+                suffixIndex++;
+                scale *= 1000n;
+                rounded = (amount * 10n + scale / 2n) / scale;
+            }
+            const whole = rounded / 10n;
+            const fraction = rounded % 10n;
+            return `${whole.toLocaleString('nl-NL')}${fraction ? `,${fraction}` : ''}${suffixes[suffixIndex]}`;
+        }
+
+        function formatCoins() {
+            return formatCompactNumber(getCoinBalance());
         }
 
         function saveGame() {
@@ -482,6 +595,29 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     gameState = { ...gameState, ...parsed };
+                    gameState.coins = (parseCoinBalance(gameState.coins) ?? 0n).toString();
+                    gameState.autoSellCrops = Boolean(gameState.autoSellCrops);
+                    gameState.autoHarvest = Boolean(gameState.autoHarvest);
+                    gameState.autoPlant = {
+                        owned: false,
+                        enabled: false,
+                        speedLevel: 0,
+                        speedUpgrades: 0,
+                        excludedSeedIds: [],
+                        lastPlantAt: 0,
+                        ...(parsed.autoPlant || {})
+                    };
+                    const savedSpeedLevel = Number.isInteger(gameState.autoPlant.speedLevel)
+                        ? gameState.autoPlant.speedLevel
+                        : 0;
+                    gameState.autoPlant.speedUpgrades = Math.min(AUTO_PLANT_MAX_SPEED, Math.max(
+                        savedSpeedLevel,
+                        Number.isInteger(gameState.autoPlant.speedUpgrades) ? gameState.autoPlant.speedUpgrades : savedSpeedLevel
+                    ));
+                    gameState.autoPlant.speedLevel = Math.min(gameState.autoPlant.speedUpgrades, Math.max(0, savedSpeedLevel));
+                    gameState.autoPlant.excludedSeedIds = Array.isArray(gameState.autoPlant.excludedSeedIds)
+                        ? gameState.autoPlant.excludedSeedIds.map(Number).filter(Number.isInteger)
+                        : [];
                 }
             } catch (e) {
                 console.warn("Kon opgeslagen spel niet laden:", e);
@@ -539,22 +675,74 @@
                 renderSidePanel();
                 showToast("🔄 De winkelvoorraad is vernieuwd!");
             }
+            runAutoPlant();
+            runAutoHarvest();
             const remaining = Math.max(0, gameState.shopRefreshAt - Date.now());
             const minutes = Math.floor(remaining / 60000).toString().padStart(2, '0');
             const seconds = Math.floor((remaining % 60000) / 1000).toString().padStart(2, '0');
             document.getElementById('shop-refresh-timer').textContent = `${minutes}:${seconds}`;
         }
 
+        function getAutoPlantInterval() {
+            const intervalRange = AUTO_PLANT_BASE_MS - AUTO_PLANT_MIN_MS;
+            return Math.round(AUTO_PLANT_BASE_MS - intervalRange * gameState.autoPlant.speedLevel / AUTO_PLANT_MAX_SPEED);
+        }
+
+        function getAutoPlantSpeedCost() {
+            return Math.floor(500 * Math.pow(1.6, gameState.autoPlant.speedUpgrades));
+        }
+
+        function runAutoPlant() {
+            const autoPlant = gameState.autoPlant;
+            if (!autoPlant?.owned || !autoPlant.enabled) return;
+            const now = Date.now();
+            if (now - autoPlant.lastPlantAt < getAutoPlantInterval()) return;
+
+            const plot = gameState.plots.find(candidate => !candidate.cropId);
+            if (!plot) return;
+            const excluded = new Set(autoPlant.excludedSeedIds);
+            const crop = CROPS
+                .filter(candidate => !excluded.has(candidate.id) && (gameState.seedInventory[candidate.id] || 0) > 0)
+                .sort((left, right) => right.cost - left.cost)[0];
+            if (!crop) return;
+
+            gameState.seedInventory[crop.id]--;
+            if (gameState.seedInventory[crop.id] <= 0) delete gameState.seedInventory[crop.id];
+            plot.cropId = crop.id;
+            plot.plantedAt = now;
+            plot.duration = crop.time;
+            plot.watered = false;
+            gameState.selectedSeedId = crop.id;
+            autoPlant.lastPlantAt = now;
+            renderGarden();
+            updateSelectedSeedUI();
+            renderSidePanel();
+            saveGame();
+        }
+
+        function runAutoHarvest() {
+            if (gameState.autoHarvest) harvestAll(true);
+        }
+
+        function recordHarvest(crop) {
+            if (gameState.autoSellCrops) {
+                addCoins(crop.sell);
+                return crop.sell;
+            }
+            gameState.cropInventory[crop.id] = (gameState.cropInventory[crop.id] || 0) + 1;
+            return 0;
+        }
+
         function buyShopRestock() {
             const cost = 300;
-            if (gameState.coins < cost) {
-                showToast(`Niet genoeg munten! Je hebt 🪙 ${cost} nodig.`);
+            if (!canAffordCoins(cost)) {
+                showToast(`Niet genoeg munten! Je hebt 🪙 ${formatCompactNumber(cost)} nodig.`);
                 return;
             }
             gameState.shopStock = generateShopStock();
             gameState.shopRefreshAt = Date.now() + SHOP_REFRESH_MS;
             playShopRestockSfx();
-            gameState.coins -= cost;
+            spendCoins(cost);
             showToast("🔄 De winkel is aangevuld voor 🪙 300!");
             updateHeader();
             updateShopRefreshTimer();
@@ -703,11 +891,13 @@
             if (!plot.cropId) return;
 
             const crop = getCropById(plot.cropId);
-            gameState.cropInventory[crop.id] = (gameState.cropInventory[crop.id] || 0) + 1;
+            const soldFor = recordHarvest(crop);
 
             if (!gameState.unlockedDex.includes(crop.id)) {
                 gameState.unlockedDex.push(crop.id);
-                showToast(`✨ Nieuw gewas ontdekt in Zadenboek: ${crop.name}!`);
+                showToast(`✨ Nieuw gewas ontdekt in Zadenboek: ${crop.name}!${soldFor ? ` Verkocht voor 🪙${formatCompactNumber(soldFor)}.` : ''}`);
+            } else if (soldFor) {
+                showToast(`💰 ${crop.emoji} ${crop.name} automatisch verkocht voor 🪙${formatCompactNumber(soldFor)}!`);
             } else {
                 showToast(`🧺 ${crop.emoji} ${crop.name} geoogst! (+${crop.xp} XP)`);
             }
@@ -725,15 +915,16 @@
             saveGame();
         }
 
-        function harvestAll() {
+        function harvestAll(silent = false) {
             const now = Date.now();
             let count = 0;
+            let totalSold = 0;
             gameState.plots.forEach((plot, index) => {
                 if (plot.cropId) {
                     const elapsed = (now - plot.plantedAt) / 1000;
                     if (elapsed >= plot.duration) {
                         const crop = getCropById(plot.cropId);
-                        gameState.cropInventory[crop.id] = (gameState.cropInventory[crop.id] || 0) + 1;
+                        totalSold += recordHarvest(crop);
                         if (!gameState.unlockedDex.includes(crop.id)) {
                             gameState.unlockedDex.push(crop.id);
                         }
@@ -748,12 +939,16 @@
             });
 
             if (count > 0) {
-                showToast(`✨ ${count} gewassen geoogst!`);
+                if (!silent) {
+                    showToast(gameState.autoSellCrops
+                        ? `💰 ${count} gewassen geoogst en verkocht voor 🪙${formatCompactNumber(totalSold)}!`
+                        : `✨ ${count} gewassen geoogst!`);
+                }
                 renderGarden();
                 renderSidePanel();
                 updateHeader();
                 saveGame();
-            } else {
+            } else if (!silent) {
                 showToast("Er zijn momenteel geen rijpe gewassen.");
             }
         }
@@ -782,11 +977,11 @@
                 return;
             }
             const cost = getNextPlotCost();
-            if (gameState.coins < cost) {
-                showToast(`Niet genoeg munten! Je hebt 🪙 ${cost} nodig.`);
+            if (!canAffordCoins(cost)) {
+                showToast(`Niet genoeg munten! Je hebt 🪙 ${formatCompactNumber(cost)} nodig.`);
                 return;
             }
-            gameState.coins -= cost;
+            spendCoins(cost);
             gameState.plots.push({
                 id: gameState.plots.length,
                 cropId: null,
@@ -815,12 +1010,12 @@
                 return;
             }
             const totalCost = crop.cost * amount;
-            if (gameState.coins < totalCost) {
+            if (!canAffordCoins(totalCost)) {
                 showToast("Niet genoeg munten!");
                 return;
             }
             gameState.shopStock[cropId] -= amount;
-            gameState.coins -= totalCost;
+            spendCoins(totalCost);
             gameState.seedInventory[cropId] = (gameState.seedInventory[cropId] || 0) + amount;
             gameState.selectedSeedId = cropId;
             
@@ -836,28 +1031,28 @@
             if (current < amount) return;
 
             const crop = getCropById(cropId);
-            const earnings = crop.sell * amount;
+            const earnings = BigInt(crop.sell) * BigInt(amount);
 
             gameState.cropInventory[cropId] -= amount;
             if (gameState.cropInventory[cropId] <= 0) {
                 delete gameState.cropInventory[cropId];
             }
-            gameState.coins += earnings;
+            addCoins(earnings);
 
-            showToast(`Verkocht: ${amount}x ${crop.emoji} voor 🪙 ${earnings}`);
+            showToast(`Verkocht: ${amount}x ${crop.emoji} voor 🪙 ${formatCompactNumber(earnings)}`);
             updateHeader();
             renderSidePanel();
             saveGame();
         }
 
         function sellAllCrops() {
-            let totalEarnings = 0;
+            let totalEarnings = 0n;
             let totalItems = 0;
 
             for (const [idStr, qty] of Object.entries(gameState.cropInventory)) {
                 const crop = getCropById(parseInt(idStr));
                 if (crop && qty > 0) {
-                    totalEarnings += crop.sell * qty;
+                    totalEarnings += BigInt(crop.sell) * BigInt(qty);
                     totalItems += qty;
                 }
             }
@@ -868,8 +1063,8 @@
             }
 
             gameState.cropInventory = {};
-            gameState.coins += totalEarnings;
-            showToast(`💰 Alles verkocht (${totalItems} stuks) voor 🪙 ${totalEarnings}!`);
+            addCoins(totalEarnings);
+            showToast(`💰 Alles verkocht (${formatCompactNumber(totalItems)} stuks) voor 🪙 ${formatCompactNumber(totalEarnings)}!`);
             updateHeader();
             renderSidePanel();
             saveGame();
@@ -918,7 +1113,9 @@
         }
 
         function updateHeader() {
-            document.getElementById('coins-display').textContent = gameState.coins.toLocaleString('nl-NL');
+            const coinsDisplay = document.getElementById('coins-display');
+            coinsDisplay.textContent = formatCoins();
+            coinsDisplay.title = `Volledig saldo: ${getCoinBalance().toLocaleString('nl-NL')}`;
             document.getElementById('level-display').textContent = gameState.level;
             
             const needed = getXpNeeded(gameState.level);
@@ -929,12 +1126,13 @@
 
             const buyPlotBtn = document.getElementById('buy-plot-btn');
             if (gameState.plots.length >= MAX_PLOTS) {
-                buyPlotBtn.textContent = "Max. Tuinvakjes (25/25)";
+                buyPlotBtn.textContent = "Max. Tuinvakjes (100/100)";
                 buyPlotBtn.disabled = true;
                 buyPlotBtn.classList.add('opacity-50', 'cursor-not-allowed');
             } else {
-                document.getElementById('next-plot-cost').textContent = getNextPlotCost().toLocaleString('nl-NL');
+                document.getElementById('next-plot-cost').textContent = formatCompactNumber(getNextPlotCost());
             }
+            window.updateAutoPlantUI?.();
         }
 
         function updateSelectedSeedUI() {
@@ -1041,8 +1239,8 @@
                 filtered.forEach(crop => {
                     const ownedSeeds = gameState.seedInventory[crop.id] || 0;
                     const stock = gameState.shopStock[crop.id] || 0;
-                    const canBuy1 = stock >= 1 && gameState.coins >= crop.cost;
-                    const canBuy5 = stock >= 5 && gameState.coins >= crop.cost * 5;
+                    const canBuy1 = stock >= 1 && canAffordCoins(crop.cost);
+                    const canBuy5 = stock >= 5 && canAffordCoins(crop.cost * 5);
 
                     const card = document.createElement('div');
                     card.className = `p-2.5 rounded-2xl border-2 rarity-${crop.rarity} flex items-center justify-between gap-2 shadow-2xs`;
@@ -1209,13 +1407,128 @@
         window.gameAdminBridge = {
             getCrops: () => CROPS.map(({ id, name, emoji }) => ({ id, name, emoji })),
             getShopStock: () => ({ ...gameState.shopStock }),
-            getCoins: () => gameState.coins,
-            setCoins: amount => {
-                if (!Number.isSafeInteger(amount) || amount < 0 || amount > 1000000000) return false;
-                gameState.coins = amount;
+            getAutoSellEnabled: () => gameState.autoSellCrops,
+            setAutoSellEnabled: enabled => {
+                gameState.autoSellCrops = Boolean(enabled);
+                saveGame();
+                return gameState.autoSellCrops;
+            },
+            getAutoHarvestEnabled: () => gameState.autoHarvest,
+            setAutoHarvestEnabled: enabled => {
+                gameState.autoHarvest = Boolean(enabled);
+                saveGame();
+                return gameState.autoHarvest;
+            },
+            getAutoPlant: () => ({ ...gameState.autoPlant, excludedSeedIds: [...gameState.autoPlant.excludedSeedIds] }),
+            getAutoPlantSpeedInfo: () => ({
+                interval: getAutoPlantInterval(),
+                level: gameState.autoPlant.speedLevel,
+                purchasedLevel: gameState.autoPlant.speedUpgrades,
+                maxLevel: AUTO_PLANT_MAX_SPEED,
+                nextCost: getAutoPlantSpeedCost()
+            }),
+            buyAutoPlant: () => {
+                if (gameState.autoPlant.owned || !canAffordCoins(AUTO_PLANT_COST)) return false;
+                spendCoins(AUTO_PLANT_COST);
+                gameState.autoPlant.owned = true;
+                gameState.autoPlant.enabled = false;
+                gameState.autoPlant.lastPlantAt = Date.now();
                 updateHeader();
                 saveGame();
                 return true;
+            },
+            setAutoPlantEnabled: enabled => {
+                if (!gameState.autoPlant.owned) return false;
+                gameState.autoPlant.enabled = Boolean(enabled);
+                gameState.autoPlant.lastPlantAt = Date.now();
+                saveGame();
+                return true;
+            },
+            setAutoPlantSeedExcluded: (cropId, excluded) => {
+                const excludedIds = new Set(gameState.autoPlant.excludedSeedIds);
+                if (excluded) excludedIds.add(Number(cropId));
+                else excludedIds.delete(Number(cropId));
+                gameState.autoPlant.excludedSeedIds = [...excludedIds];
+                saveGame();
+            },
+            decreaseAutoPlantSpeed: () => {
+                if (!gameState.autoPlant.owned || gameState.autoPlant.speedLevel <= 0) return false;
+                gameState.autoPlant.speedLevel--;
+                gameState.autoPlant.lastPlantAt = Date.now();
+                saveGame();
+                return true;
+            },
+            increaseAutoPlantSpeed: () => {
+                const autoPlant = gameState.autoPlant;
+                if (!autoPlant.owned || autoPlant.speedLevel >= AUTO_PLANT_MAX_SPEED) return false;
+                if (autoPlant.speedLevel < autoPlant.speedUpgrades) {
+                    autoPlant.speedLevel++;
+                } else {
+                    const cost = getAutoPlantSpeedCost();
+                    if (autoPlant.speedUpgrades >= AUTO_PLANT_MAX_SPEED || !canAffordCoins(cost)) return false;
+                    spendCoins(cost);
+                    autoPlant.speedUpgrades++;
+                    autoPlant.speedLevel = autoPlant.speedUpgrades;
+                    updateHeader();
+                }
+                autoPlant.lastPlantAt = Date.now();
+                saveGame();
+                return true;
+            },
+            getCoins: () => getCoinBalance().toString(),
+            hasEnoughCoins: amount => canAffordCoins(amount),
+            setCoins: amount => {
+                const balance = parseCoinBalance(amount);
+                if (balance === null) return false;
+                setCoinBalance(balance);
+                updateHeader();
+                saveGame();
+                return true;
+            },
+            plantBest: () => {
+                const availablePlots = gameState.plots.filter(plot => !plot.cropId);
+                const availableSeeds = CROPS
+                    .filter(crop => (gameState.seedInventory[crop.id] || 0) > 0)
+                    .sort((left, right) => right.cost - left.cost);
+                let planted = 0;
+
+                for (const crop of availableSeeds) {
+                    while (gameState.seedInventory[crop.id] > 0 && availablePlots.length > 0) {
+                        const plot = availablePlots.shift();
+                        gameState.seedInventory[crop.id]--;
+                        if (gameState.seedInventory[crop.id] === 0) delete gameState.seedInventory[crop.id];
+                        plot.cropId = crop.id;
+                        plot.plantedAt = Date.now();
+                        plot.duration = crop.time;
+                        plot.watered = false;
+                        gameState.selectedSeedId = crop.id;
+                        planted++;
+                    }
+                    if (availablePlots.length === 0) break;
+                }
+
+                if (planted > 0) {
+                    renderGarden();
+                    updateSelectedSeedUI();
+                    renderSidePanel();
+                    saveGame();
+                }
+                return planted;
+            },
+            growAll: () => {
+                const now = Date.now();
+                let grown = 0;
+                gameState.plots.forEach(plot => {
+                    if (plot.cropId) {
+                        plot.plantedAt = now - plot.duration * 1000;
+                        grown++;
+                    }
+                });
+                if (grown > 0) {
+                    renderGarden();
+                    saveGame();
+                }
+                return grown;
             },
             saveShopStock: stock => {
                 gameState.shopStock = stock;
@@ -1264,6 +1577,16 @@
             const adminStatus = document.getElementById('admin-status');
             const accountButton = document.getElementById('account-button');
             const adminButton = document.getElementById('admin-menu-button');
+            const autoPlantBuyButton = document.getElementById('auto-plant-buy');
+            const autoPlantControls = document.getElementById('auto-plant-controls');
+            const autoPlantToggle = document.getElementById('auto-plant-toggle');
+            const autoPlantSpeedDownButton = document.getElementById('auto-plant-speed-down');
+            const autoPlantSpeedUpButton = document.getElementById('auto-plant-speed-up');
+            const autoPlantSpeedInfo = document.getElementById('auto-plant-speed-info');
+            const autoPlantSeedList = document.getElementById('auto-plant-seed-list');
+            const autoPlantExcludeSummary = document.getElementById('auto-plant-exclude-summary');
+            const autoSellToggle = document.getElementById('auto-sell-toggle');
+            const autoHarvestToggle = document.getElementById('admin-auto-harvest');
 
             function showModal(modal) {
                 modal.classList.remove('hidden');
@@ -1285,18 +1608,75 @@
                 adminButton.classList.toggle('hidden', email !== ADMIN_EMAIL);
             }
 
+            function updateAutoSellUI() {
+                const enabled = gameAdminBridge.getAutoSellEnabled();
+                autoSellToggle.textContent = `Auto-Sell: ${enabled ? 'Aan' : 'Uit'}`;
+                autoSellToggle.className = enabled
+                    ? 'bg-amber-600 hover:bg-amber-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition'
+                    : 'bg-gray-200 hover:bg-gray-300 text-gray-800 px-2.5 py-1 rounded-lg text-xs font-bold transition';
+            }
+
+            function updateAutoHarvestUI() {
+                const enabled = gameAdminBridge.getAutoHarvestEnabled();
+                autoHarvestToggle.textContent = `Auto-Oogst: ${enabled ? 'Aan' : 'Uit'}`;
+                autoHarvestToggle.className = enabled
+                    ? 'bg-green-700 hover:bg-green-800 text-white px-3 py-2 rounded-lg text-sm font-semibold'
+                    : 'bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-2 rounded-lg text-sm font-semibold';
+            }
+
+            function renderAutoPlantSeeds() {
+                autoPlantSeedList.replaceChildren();
+                gameAdminBridge.getCrops().forEach(crop => {
+                    const label = document.createElement('label');
+                    label.className = 'flex min-w-0 items-center gap-1.5 text-[11px] text-gray-700';
+                    label.innerHTML = `<input type="checkbox" data-auto-plant-seed="${crop.id}" class="accent-green-700"><span class="truncate">${crop.emoji} ${crop.name}</span>`;
+                    autoPlantSeedList.appendChild(label);
+                });
+            }
+
+            function updateAutoPlantUI() {
+                const autoPlant = gameAdminBridge.getAutoPlant();
+                const speed = gameAdminBridge.getAutoPlantSpeedInfo();
+                autoPlantBuyButton.classList.toggle('hidden', autoPlant.owned);
+                autoPlantBuyButton.disabled = !gameAdminBridge.hasEnoughCoins(1500);
+                autoPlantControls.classList.toggle('hidden', !autoPlant.owned);
+                autoPlantToggle.textContent = `Auto-Plant: ${autoPlant.enabled ? 'Aan' : 'Uit'}`;
+                autoPlantToggle.className = autoPlant.enabled
+                    ? 'bg-green-700 hover:bg-green-800 text-white px-2.5 py-1 rounded-lg text-xs font-bold'
+                    : 'bg-gray-200 hover:bg-gray-300 text-gray-800 px-2.5 py-1 rounded-lg text-xs font-bold';
+                const intervalSeconds = (speed.interval / 1000).toLocaleString('nl-NL', {
+                    minimumFractionDigits: speed.interval === 100 ? 1 : 0,
+                    maximumFractionDigits: 2
+                });
+                autoPlantSpeedInfo.textContent = `${intervalSeconds} s · niveau ${speed.level}/${speed.maxLevel} (${speed.purchasedLevel} gekocht)`;
+                autoPlantSpeedDownButton.disabled = speed.level <= 0;
+                autoPlantSpeedUpButton.disabled = speed.level >= speed.maxLevel
+                    || (speed.level >= speed.purchasedLevel && !gameAdminBridge.hasEnoughCoins(speed.nextCost));
+                autoPlantSpeedUpButton.title = speed.level < speed.purchasedLevel
+                    ? 'Sneller: al gekocht'
+                    : `Sneller: upgrade kopen voor 🪙${formatCompactNumber(speed.nextCost)}`;
+                autoPlantSpeedUpButton.setAttribute('aria-label', autoPlantSpeedUpButton.title);
+                autoPlantExcludeSummary.textContent = `Zaden uitsluiten (${autoPlant.excludedSeedIds.length})`;
+                autoPlantSeedList.querySelectorAll('[data-auto-plant-seed]').forEach(input => {
+                    input.checked = autoPlant.excludedSeedIds.includes(Number(input.dataset.autoPlantSeed));
+                });
+            }
+
+            window.updateAutoPlantUI = updateAutoPlantUI;
+
             function renderAdminControls() {
                 const stock = gameAdminBridge.getShopStock();
                 const stockList = document.getElementById('admin-stock-list');
                 const cropSelect = document.getElementById('grant-crop');
                 document.getElementById('admin-coins-input').value = gameAdminBridge.getCoins();
+                updateAutoHarvestUI();
                 stockList.replaceChildren();
                 cropSelect.replaceChildren();
 
                 gameAdminBridge.getCrops().forEach(crop => {
                     const row = document.createElement('label');
                     row.className = 'flex items-center justify-between gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm';
-                    row.innerHTML = `<span class="min-w-0 truncate">${crop.emoji} ${crop.name}</span><input data-stock-id="${crop.id}" type="number" min="0" max="9999" value="${stock[crop.id] || 0}" class="w-20 px-2 py-1 border border-gray-300 rounded-md text-right">`;
+                    row.innerHTML = `<span class="min-w-0 truncate">${crop.emoji} ${crop.name}</span><input data-stock-id="${crop.id}" type="number" min="0" value="${stock[crop.id] || 0}" class="w-20 px-2 py-1 border border-gray-300 rounded-md text-right">`;
                     stockList.appendChild(row);
 
                     const option = document.createElement('option');
@@ -1314,6 +1694,57 @@
 
             document.getElementById('auth-close').addEventListener('click', () => hideModal(authModal));
             document.getElementById('admin-close').addEventListener('click', () => hideModal(adminModal));
+
+            autoSellToggle.addEventListener('click', () => {
+                gameAdminBridge.setAutoSellEnabled(!gameAdminBridge.getAutoSellEnabled());
+                updateAutoSellUI();
+            });
+
+            autoHarvestToggle.addEventListener('click', () => {
+                gameAdminBridge.setAutoHarvestEnabled(!gameAdminBridge.getAutoHarvestEnabled());
+                updateAutoHarvestUI();
+                if (gameAdminBridge.getAutoHarvestEnabled()) harvestAll(true);
+            });
+
+            autoPlantBuyButton.addEventListener('click', () => {
+                if (!gameAdminBridge.buyAutoPlant()) {
+                    showToast('Je hebt 🪙 1.500 nodig voor Auto-Plant.');
+                    return;
+                }
+                renderAutoPlantSeeds();
+                updateAutoPlantUI();
+                showToast('🤖 Auto-Plant gekocht! Zet hem aan wanneer je wilt.');
+            });
+
+            autoPlantToggle.addEventListener('click', () => {
+                const autoPlant = gameAdminBridge.getAutoPlant();
+                gameAdminBridge.setAutoPlantEnabled(!autoPlant.enabled);
+                updateAutoPlantUI();
+            });
+
+            autoPlantSpeedDownButton.addEventListener('click', () => {
+                if (!gameAdminBridge.decreaseAutoPlantSpeed()) return;
+                updateAutoPlantUI();
+                showToast('Auto-Plant is langzamer ingesteld.');
+            });
+
+            autoPlantSpeedUpButton.addEventListener('click', () => {
+                const before = gameAdminBridge.getAutoPlantSpeedInfo();
+                if (!gameAdminBridge.increaseAutoPlantSpeed()) {
+                    if (before.level >= before.maxLevel) showToast('Auto-Plant staat al op 0,1 seconde.');
+                    else showToast(`Niet genoeg munten voor de volgende upgrade (🪙${formatCompactNumber(before.nextCost)}).`);
+                    return;
+                }
+                updateAutoPlantUI();
+                showToast(`Auto-Plant ingesteld op ${(gameAdminBridge.getAutoPlantSpeedInfo().interval / 1000).toLocaleString('nl-NL')} s.`);
+            });
+
+            autoPlantSeedList.addEventListener('change', event => {
+                const input = event.target.closest('[data-auto-plant-seed]');
+                if (!input) return;
+                gameAdminBridge.setAutoPlantSeedExcluded(input.dataset.autoPlantSeed, input.checked);
+                updateAutoPlantUI();
+            });
 
             authForm.addEventListener('submit', event => {
                 event.preventDefault();
@@ -1335,16 +1766,32 @@
                 showModal(adminModal);
             });
 
+            document.getElementById('admin-plant-best').addEventListener('click', () => {
+                if (currentEmail() !== ADMIN_EMAIL) return;
+                const planted = gameAdminBridge.plantBest();
+                adminStatus.textContent = planted
+                    ? `${planted} leeg vak(ken) gevuld met je beste beschikbare zaden.`
+                    : 'Geen lege vakken of zaden beschikbaar.';
+            });
+
+            document.getElementById('admin-grow-all').addEventListener('click', () => {
+                if (currentEmail() !== ADMIN_EMAIL) return;
+                const grown = gameAdminBridge.growAll();
+                adminStatus.textContent = grown
+                    ? `${grown} plant(en) zijn klaar om te oogsten.`
+                    : 'Er staan geen planten in de tuin.';
+            });
+
             document.getElementById('admin-save-stock').addEventListener('click', () => {
                 const stock = {};
                 document.querySelectorAll('[data-stock-id]').forEach(input => {
                     const quantity = Number(input.value);
-                    if (Number.isInteger(quantity) && quantity >= 0 && quantity <= 9999) {
+                    if (Number.isSafeInteger(quantity) && quantity >= 0) {
                         stock[input.dataset.stockId] = quantity;
                     }
                 });
                 if (Object.keys(stock).length !== gameAdminBridge.getCrops().length) {
-                    adminStatus.textContent = 'Controleer de voorraadwaarden; gebruik hele getallen van 0 tot 9999.';
+                    adminStatus.textContent = 'Controleer de voorraadwaarden; gebruik niet-negatieve hele getallen.';
                     return;
                 }
                 gameAdminBridge.saveShopStock(stock);
@@ -1354,12 +1801,12 @@
             document.getElementById('admin-coins-form').addEventListener('submit', event => {
                 event.preventDefault();
                 if (currentEmail() !== ADMIN_EMAIL) return;
-                const amount = Number(document.getElementById('admin-coins-input').value);
+                const amount = document.getElementById('admin-coins-input').value;
                 if (!gameAdminBridge.setCoins(amount)) {
-                    adminStatus.textContent = 'Vul een heel bedrag in van 0 tot 1.000.000.000.';
+                    adminStatus.textContent = 'Vul een niet-negatief heel bedrag in.';
                     return;
                 }
-                adminStatus.textContent = `Munten ingesteld op ${amount.toLocaleString('nl-NL')}.`;
+                adminStatus.textContent = `Munten ingesteld op ${formatCompactNumber(BigInt(amount))}.`;
             });
 
             document.getElementById('admin-grant-form').addEventListener('submit', event => {
@@ -1367,8 +1814,8 @@
                 if (currentEmail() !== ADMIN_EMAIL) return;
                 const cropId = Number(document.getElementById('grant-crop').value);
                 const amount = Number(document.getElementById('grant-amount').value);
-                if (!Number.isInteger(amount) || amount < 1 || amount > 999) {
-                    adminStatus.textContent = 'Kies een hoeveelheid tussen 1 en 999.';
+                if (!Number.isSafeInteger(amount) || amount < 1) {
+                    adminStatus.textContent = 'Vul een positief heel aantal in.';
                     return;
                 }
                 gameAdminBridge.grantSeeds(cropId, amount);
@@ -1376,6 +1823,10 @@
             });
 
             updateAccountUI();
+            updateAutoSellUI();
+            updateAutoHarvestUI();
+            renderAutoPlantSeeds();
+            updateAutoPlantUI();
         })();
     </script>
 </body>
