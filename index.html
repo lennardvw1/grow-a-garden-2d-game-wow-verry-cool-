@@ -1026,6 +1026,34 @@
             saveGame();
         }
 
+        function getSeedSellPrice(cropId) {
+            const crop = getCropById(cropId);
+            return crop ? Math.floor(crop.cost * 0.75) : 0;
+        }
+
+        function sellSeed(cropId, amount = 1) {
+            const current = gameState.seedInventory[cropId] || 0;
+            if (!Number.isSafeInteger(amount) || amount < 1 || current < amount) return;
+            const crop = getCropById(cropId);
+            if (!crop) return;
+
+            const unitPrice = getSeedSellPrice(cropId);
+            const earnings = BigInt(unitPrice) * BigInt(amount);
+            gameState.seedInventory[cropId] -= amount;
+            if (gameState.seedInventory[cropId] <= 0) {
+                delete gameState.seedInventory[cropId];
+                if (gameState.selectedSeedId === cropId) {
+                    gameState.selectedSeedId = Number(Object.keys(gameState.seedInventory)[0]) || null;
+                }
+            }
+            addCoins(earnings);
+            showToast(`Verkocht: ${amount}x ${crop.emoji} zaadje(s) voor 🪙 ${formatCompactNumber(earnings)}!`);
+            updateHeader();
+            updateSelectedSeedUI();
+            renderSidePanel();
+            saveGame();
+        }
+
         function sellCrop(cropId, amount = 1) {
             const current = gameState.cropInventory[cropId] || 0;
             if (current < amount) return;
@@ -1309,9 +1337,15 @@
                                     <div class="text-xs text-gray-500">Groeitijd: ${crop.time}s • Waarde: 🪙${crop.sell}</div>
                                 </div>
                             </div>
-                            <button onclick="selectSeed(${crop.id})" class="${isSelected ? 'bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} px-3 py-1.5 rounded-xl text-xs font-bold transition">
-                                ${isSelected ? '✓ Geselecteerd' : 'Selecteer'}
-                            </button>
+                            <div class="flex flex-col gap-1 shrink-0">
+                                <button onclick="selectSeed(${crop.id})" class="${isSelected ? 'bg-green-700 text-white' : 'bg-green-600 hover:bg-green-700 text-white'} px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                                    ${isSelected ? '✓ Geselecteerd' : 'Selecteer'}
+                                </button>
+                                <button onclick="sellSeed(${crop.id}, 1)" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">
+                                    Verkoop 1 (🪙${formatCompactNumber(getSeedSellPrice(crop.id))})
+                                </button>
+                                ${qty > 1 ? `<button onclick="sellSeed(${crop.id}, ${qty})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Verkoop alles (🪙${formatCompactNumber(getSeedSellPrice(crop.id) * qty)})</button>` : ''}
+                            </div>
                         `;
                         container.appendChild(card);
                     });
