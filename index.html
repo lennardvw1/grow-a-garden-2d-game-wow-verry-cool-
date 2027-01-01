@@ -1,11 +1,11 @@
-# Grow a Garden - 2D Tuinbouw Spel (100+ Zaden)
+# Grow a Garden - 2D Tuinbouw Spel (360+ Zaden)
 
 <!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grow a Garden - 100+ Zaden</title>
+    <title>Grow a Garden - 360+ Zaden</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
@@ -76,7 +76,7 @@
                 <span class="text-3xl">🌻</span>
                 <div>
                     <h1 class="text-xl md:text-2xl font-bold leading-tight">Grow a Garden</h1>
-                    <p class="text-xs text-green-200">110+ Unieke Zaden & Gewassen</p>
+                    <p class="text-xs text-green-200">360+ Unieke Zaden & Gewassen</p>
                 </div>
             </div>
 
@@ -99,7 +99,7 @@
                 <button onclick="openDexModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1.5 rounded-full text-sm shadow transition flex items-center gap-1.5">
                     <span>📖</span>
                     <span class="hidden sm:inline">Zadenboek</span>
-                    <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/110</span>
+                    <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/360</span>
                 </button>
                 <button id="account-button" class="bg-green-800 hover:bg-green-900 px-3 py-1.5 rounded-full text-sm font-semibold transition">Inloggen</button>
                 <button id="admin-menu-button" class="hidden bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-full text-sm font-semibold transition">Beheer</button>
@@ -138,7 +138,7 @@
                         <span>🌧️</span> Alles Water
                     </button>
                     <button id="buy-plot-btn" onclick="buyPlot()" class="bg-green-600 hover:bg-green-700 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-xl shadow transition">
-                        + Vakje 🪙<span id="next-plot-cost">150</span>
+                        + Vakje 🪙<span id="next-plot-cost">750</span>
                     </button>
                 </div>
             </div>
@@ -159,7 +159,7 @@
                         <h3 class="text-sm font-bold text-green-800">🤖 Auto-Plant</h3>
                         <p id="auto-plant-status" class="text-[11px] text-gray-500">Plant langzaam je beste zaden automatisch.</p>
                     </div>
-                    <button id="auto-plant-buy" class="bg-green-700 hover:bg-green-800 text-white px-2.5 py-1 rounded-lg text-xs font-bold">Koop (🪙1.500)</button>
+                    <button id="auto-plant-buy" class="bg-green-700 hover:bg-green-800 text-white px-2.5 py-1 rounded-lg text-xs font-bold">Koop (🪙7.500)</button>
                 </div>
                 <div id="auto-plant-controls" class="hidden mt-2 space-y-2">
                     <div class="flex flex-wrap items-center gap-2">
@@ -203,6 +203,13 @@
 
             <!-- Zoek & Filter Balk -->
             <div class="p-3 bg-gray-50 border-b border-gray-200 flex flex-col gap-2">
+                <div id="shop-catalog-controls" class="flex gap-2">
+                    <select id="shop-type" onchange="setShopType(this.value)" class="w-1/2 px-2 py-1.5 text-sm border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                        <option value="regular">Gewone zadenwinkel</option>
+                        <option value="event">Evenementenmarkt</option>
+                    </select>
+                    <select id="event-filter" onchange="setSelectedEvent(this.value)" class="hidden w-1/2 px-2 py-1.5 text-sm border border-amber-300 rounded-xl bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+                </div>
                 <div class="flex gap-2">
                     <input type="text" id="search-input" oninput="renderSidePanel()" placeholder="Zoek op naam (bijv. Aardbei, Draak)..." class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
                     <select id="rarity-filter" onchange="renderSidePanel()" class="px-2 py-1.5 text-sm border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
@@ -219,7 +226,7 @@
                 <div id="shop-refresh-status" class="flex items-center justify-between text-xs font-semibold text-green-800">
                     <span>🔄 Nieuwe voorraad over <span id="shop-refresh-timer" class="tabular-nums">05:00</span></span>
                     <button onclick="buyShopRestock()" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition whitespace-nowrap">
-                        Nu aanvullen (🪙300)
+                    Nu aanvullen (🪙1.500)
                     </button>
                 </div>
 
@@ -314,8 +321,8 @@
                 <button onclick="closeDexModal()" class="bg-amber-700 hover:bg-amber-800 px-3 py-1 rounded-xl font-bold text-sm">Sluiten ✕</button>
             </div>
             <div class="p-3 bg-amber-50 border-b border-amber-200 text-sm text-amber-900 flex justify-between items-center">
-                <span>Ontdek alle 110 gewassen door ze minstens één keer te oogsten!</span>
-                <span id="dex-modal-progress" class="font-bold">0 / 110 Ontdekt</span>
+                <span>Ontdek alle gewassen door ze minstens één keer te oogsten!</span>
+                <span id="dex-modal-progress" class="font-bold">0 / 360 Ontdekt</span>
             </div>
             <div id="dex-grid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
                 <!-- Zadenboek items -->
@@ -325,7 +332,7 @@
 
     <script>
         // ==========================================
-        // 1. DATABASE VAN 110 UNIEKE ZADEN & GEWASSEN
+        // 1. DATABASE VAN 360 UNIEKE ZADEN & GEWASSEN
         // ==========================================
         const RAW_CROPS = [
             // GEWOON (1 - 25)
@@ -451,8 +458,75 @@
             { name: "Kroon van de Natuur", emoji: "👑", rarity: "Mythisch", cost: 12000, sell: 32000, time: 500, xp: 5000 }
         ];
 
-        // Voeg ID toe aan elk gewas
-        const CROPS = RAW_CROPS.map((crop, index) => ({
+        const EVENT_SEED_THEMES = [
+            { id: "new-year", name: "Oud & Nieuw", emoji: "🎆", prefixes: ["Vuurwerk", "Middernacht", "Geluks", "Feestelijke", "Sterren"], plants: [["Druif", "🍇"], ["Appel", "🍎"], ["Peer", "🍐"], ["Kers", "🍒"], ["Pruim", "🫐"]] },
+            { id: "valentines", name: "Valentijn", emoji: "💝", prefixes: ["Liefdes", "Hartjes", "Romantische", "Cupido", "Fluweel"], plants: [["Roos", "🌹"], ["Aardbei", "🍓"], ["Framboos", "🍓"], ["Kers", "🍒"], ["Tulp", "🌷"]] },
+            { id: "spring-easter", name: "Lente & Pasen", emoji: "🐣", prefixes: ["Paas", "Lente", "Pastel", "Bunny", "Bloesem"], plants: [["Tulp", "🌷"], ["Narcis", "🌼"], ["Wortel", "🥕"], ["Ei-bes", "🥚"], ["Hyacint", "🪻"]] },
+            { id: "summer", name: "Zomerfeest", emoji: "☀️", prefixes: ["Zonovergoten", "Tropische", "Strand", "Gouden", "Zomerse"], plants: [["Mango", "🥭"], ["Ananas", "🍍"], ["Watermeloen", "🍉"], ["Kokos", "🥥"], ["Passievrucht", "🥭"]] },
+            { id: "halloween", name: "Halloween", emoji: "🎃", prefixes: ["Spook", "Heksen", "Vervloekte", "Nacht", "Vleermuis"], plants: [["Pompoen", "🎃"], ["Nachtschade", "🍇"], ["Kraaibes", "🫐"], ["Geestenpeper", "🌶️"], ["Vleermuisbloem", "🌺"]] },
+            { id: "thanksgiving", name: "Thanksgiving", emoji: "🦃", prefixes: ["Oogst", "Herfst", "Geroosterde", "Dankbare", "Kaneel"], plants: [["Pompoen", "🎃"], ["Maïs", "🌽"], ["Cranberry", "🍒"], ["Pecannoot", "🌰"], ["Zoete aardappel", "🍠"]] },
+            { id: "winter-christmas", name: "Winter & Kerst", emoji: "🎄", prefixes: ["Kerst", "IJs", "Sneeuw", "Peperkoek", "Noorderlicht"], plants: [["Hulst", "🍃"], ["Maretak", "🌿"], ["Pepermunt", "🍬"], ["Sneeuwbes", "🫐"], ["Kerstster", "🌺"]] },
+            { id: "st-patricks", name: "Sint-Patricksdag", emoji: "🍀", prefixes: ["Kabouter", "Smaragd", "Regenboog", "Gouden", "Geluks"], plants: [["Klaver", "🍀"], ["Munt", "🌿"], ["Appel", "🍏"], ["Aardappel", "🥔"], ["Kool", "🥬"]] },
+            { id: "harvest", name: "Herfstfestival", emoji: "🍂", prefixes: ["Esdoorn", "Knapperige", "Kastanje", "Amber", "Herfst"], plants: [["Esdoorn", "🍁"], ["Eikel", "🌰"], ["Peer", "🍐"], ["Vijg", "🟣"], ["Paddenstoel", "🍄"]] },
+            { id: "lunar-new-year", name: "Lunar New Year", emoji: "🏮", prefixes: ["Lantaarn", "Draken", "Rode", "Jade", "Keizerlijke"], plants: [["Mandarijn", "🍊"], ["Perzik", "🍑"], ["Lotus", "🪷"], ["Lychee", "🍒"], ["Bamboe", "🎍"]] }
+        ];
+        const EVENT_RARITIES = ["Gewoon", "Ongewoon", "Zeldzaam", "Episch", "Legendarisch", "Mythisch"];
+        const EVENT_RARITY_COSTS = [500, 1500, 5000, 18000, 75000, 300000];
+        const REGULAR_SEED_PREFIXES = [
+            "Robijn", "Gouden", "Zilveren", "Regenboog", "Reuzen", "Dwerg", "Zoete", "Pittige",
+            "Sneeuw", "Zon", "Maan", "Sterren", "Kristal", "Fluweel", "Knapperige", "Sappige",
+            "Wilde", "Jade", "Karmozijnrode", "Hemelse", "Tropische", "Berg", "Bos", "Woestijn",
+            "Oceaan", "Wolk", "Vuur", "IJs", "Honing", "Suiker", "Dauw", "Lentebloesem",
+            "Zomerse", "Herfst", "Winter", "Zwarte", "Witte", "Blauwe", "Paarse", "Geurige"
+        ];
+        const REGULAR_SEED_PLANTS = [
+            ["Boon", "🫘"], ["Biet", "🍠"], ["Meloen", "🍈"], ["Paprika", "🫑"], ["Bloem", "🌼"]
+        ];
+        const REGULAR_CROPS = REGULAR_SEED_PREFIXES.flatMap((prefix, prefixIndex) =>
+            REGULAR_SEED_PLANTS.map(([plant, emoji], plantIndex) => {
+                const rank = prefixIndex * REGULAR_SEED_PLANTS.length + plantIndex;
+                const rarity = EVENT_RARITIES[Math.min(EVENT_RARITIES.length - 1, Math.floor(rank * EVENT_RARITIES.length / 200))];
+                const tier = EVENT_RARITIES.indexOf(rarity);
+                const cost = [80, 220, 650, 2000, 7000, 24000][tier] + (rank % 5) * Math.max(20, Math.floor([80, 220, 650, 2000, 7000, 24000][tier] * 0.15));
+                return {
+                    name: `${prefix} ${plant}`,
+                    emoji,
+                    rarity,
+                    cost,
+                    sell: Math.floor(cost * 2.1),
+                    time: 12 + rank * 3,
+                    xp: Math.floor(cost * 0.3)
+                };
+            })
+        );
+        const EVENT_CROPS = EVENT_SEED_THEMES.map((event, eventIndex) => {
+            const rank = eventIndex * 5;
+            return event.prefixes.map((prefix, seedIndex) => {
+                const [plant, emoji] = event.plants[seedIndex];
+                const cropRank = rank + seedIndex;
+                const rarity = EVENT_RARITIES[Math.min(EVENT_RARITIES.length - 1, Math.floor(cropRank * EVENT_RARITIES.length / 50))];
+                const tier = EVENT_RARITIES.indexOf(rarity);
+                const cost = EVENT_RARITY_COSTS[tier] + seedIndex * Math.max(100, Math.floor(EVENT_RARITY_COSTS[tier] * 0.12));
+                return {
+                    name: `${prefix} ${plant}`,
+                    emoji,
+                    rarity,
+                    cost,
+                    sell: Math.floor(cost * 2.2),
+                    time: 45 + cropRank * 8,
+                    xp: Math.floor(cost * 0.35),
+                    event: event.id
+                };
+            });
+        }).flat();
+
+        // Keep existing crop IDs stable for saved games while scaling the economy.
+        const CROPS = [...RAW_CROPS.map(crop => ({
+            ...crop,
+            cost: crop.cost * 5,
+            sell: crop.sell * 5,
+            xp: crop.xp * 3
+        })), ...REGULAR_CROPS, ...EVENT_CROPS].map((crop, index) => ({
             id: index + 1,
             ...crop
         }));
@@ -472,6 +546,8 @@
             autoHarvest: false,
             shopStock: {},
             shopRefreshAt: 0,
+            shopType: 'regular',
+            selectedEvent: 'new-year',
             autoPlant: {
                 owned: false,
                 enabled: false,
@@ -499,7 +575,8 @@
         const AUTO_PLANT_BASE_MS = 20000;
         const AUTO_PLANT_MIN_MS = 100;
         const AUTO_PLANT_MAX_SPEED = 15;
-        const AUTO_PLANT_COST = 1500;
+        const ECONOMY_MULTIPLIER = 5;
+        const AUTO_PLANT_COST = 1500 * ECONOMY_MULTIPLIER;
         const shopRestockSfx = new Audio('./Grow%20a%20Garden%20Notification%20SFX.mp3');
 
         function playShopRestockSfx() {
@@ -651,6 +728,13 @@
             };
 
             CROPS.forEach(crop => {
+                if (crop.event) {
+                    const rarityIndex = EVENT_RARITIES.indexOf(crop.rarity);
+                    const quantitiesByRarity = [[5, 10], [3, 7], [2, 5], [1, 3], [1, 2], [1, 1]];
+                    const [min, max] = quantitiesByRarity[rarityIndex];
+                    stock[crop.id] = min + Math.floor(Math.random() * (max - min + 1));
+                    return;
+                }
                 const [min, max] = quantities[crop.rarity];
                 stock[crop.id] = Math.random() < availability[crop.rarity]
                     ? min + Math.floor(Math.random() * (max - min + 1))
@@ -660,7 +744,7 @@
         }
 
         function refreshShopStockIfNeeded() {
-            if (gameState.shopRefreshAt > Date.now() && gameState.shopStock && Object.keys(gameState.shopStock).length) {
+            if (gameState.shopRefreshAt > Date.now() && gameState.shopStock && Object.keys(gameState.shopStock).length >= CROPS.length) {
                 return false;
             }
             gameState.shopStock = generateShopStock();
@@ -689,7 +773,7 @@
         }
 
         function getAutoPlantSpeedCost() {
-            return Math.floor(500 * Math.pow(1.6, gameState.autoPlant.speedUpgrades));
+            return Math.floor(500 * ECONOMY_MULTIPLIER * Math.pow(1.6, gameState.autoPlant.speedUpgrades));
         }
 
         function runAutoPlant() {
@@ -734,7 +818,7 @@
         }
 
         function buyShopRestock() {
-            const cost = 300;
+            const cost = 300 * ECONOMY_MULTIPLIER;
             if (!canAffordCoins(cost)) {
                 showToast(`Niet genoeg munten! Je hebt 🪙 ${formatCompactNumber(cost)} nodig.`);
                 return;
@@ -743,7 +827,7 @@
             gameState.shopRefreshAt = Date.now() + SHOP_REFRESH_MS;
             playShopRestockSfx();
             spendCoins(cost);
-            showToast("🔄 De winkel is aangevuld voor 🪙 300!");
+            showToast(`🔄 De winkel is aangevuld voor 🪙 ${formatCompactNumber(cost)}!`);
             updateHeader();
             updateShopRefreshTimer();
             renderSidePanel();
@@ -752,7 +836,7 @@
 
         function getNextPlotCost() {
             const extraPlots = gameState.plots.length - 6;
-            return Math.floor(150 * Math.pow(1.45, extraPlots));
+            return Math.floor(150 * ECONOMY_MULTIPLIER * Math.pow(1.45, extraPlots));
         }
 
         function getXpNeeded(level) {
@@ -1107,19 +1191,36 @@
             const tabInv = document.getElementById('tab-inv');
             const invSubtabs = document.getElementById('inv-subtabs');
             const shopRefreshStatus = document.getElementById('shop-refresh-status');
+            const shopCatalogControls = document.getElementById('shop-catalog-controls');
 
             if (tab === 'shop') {
                 tabShop.className = "py-3.5 font-bold text-green-700 border-b-4 border-green-600 bg-white flex items-center justify-center gap-2 transition";
                 tabInv.className = "py-3.5 font-bold text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition";
                 invSubtabs.classList.add('hidden');
                 shopRefreshStatus.classList.remove('hidden');
+                shopCatalogControls.classList.remove('hidden');
             } else {
                 tabInv.className = "py-3.5 font-bold text-green-700 border-b-4 border-green-600 bg-white flex items-center justify-center gap-2 transition";
                 tabShop.className = "py-3.5 font-bold text-gray-500 hover:text-gray-700 flex items-center justify-center gap-2 transition";
                 invSubtabs.classList.remove('hidden');
                 shopRefreshStatus.classList.add('hidden');
+                shopCatalogControls.classList.add('hidden');
             }
             renderSidePanel();
+        }
+
+        function setShopType(type) {
+            gameState.shopType = type === 'event' ? 'event' : 'regular';
+            document.getElementById('event-filter').classList.toggle('hidden', gameState.shopType !== 'event');
+            renderSidePanel();
+            saveGame();
+        }
+
+        function setSelectedEvent(eventId) {
+            if (!EVENT_SEED_THEMES.some(event => event.id === eventId)) return;
+            gameState.selectedEvent = eventId;
+            renderSidePanel();
+            saveGame();
         }
 
         function switchInvSubtab(subtab) {
@@ -1242,6 +1343,9 @@
             const container = document.getElementById('panel-content');
             const search = document.getElementById('search-input').value.toLowerCase();
             const rarity = document.getElementById('rarity-filter').value;
+            document.getElementById('shop-type').value = gameState.shopType;
+            document.getElementById('event-filter').value = gameState.selectedEvent;
+            document.getElementById('event-filter').classList.toggle('hidden', gameState.shopType !== 'event' || gameState.activeTab !== 'shop');
 
             // Update tellers voor inventaris
             const totalSeeds = Object.values(gameState.seedInventory).reduce((a, b) => a + b, 0);
@@ -1254,13 +1358,16 @@
             if (gameState.activeTab === 'shop') {
                 // WINKEL WEERGAVE
                 const filtered = CROPS.filter(c => {
+                    const matchCatalog = gameState.shopType === 'event'
+                        ? c.event === gameState.selectedEvent
+                        : !c.event;
                     const matchName = c.name.toLowerCase().includes(search);
                     const matchRarity = rarity === 'Alle' || c.rarity === rarity;
-                    return matchName && matchRarity;
+                    return matchCatalog && matchName && matchRarity;
                 });
 
                 if (filtered.length === 0) {
-                    container.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">Geen zaden gevonden met deze zoekopdracht.</p>`;
+                    container.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">Geen zaden gevonden. Probeer een andere zoekopdracht of zeldzaamheid.</p>`;
                     return;
                 }
 
@@ -1281,10 +1388,11 @@
                                 <div class="flex items-center gap-1.5">
                                     <span class="font-bold text-sm truncate">${crop.name}</span>
                                     <span class="text-[10px] px-1.5 py-0.2 rounded-full font-semibold badge-${crop.rarity}">${crop.rarity}</span>
+                                    ${crop.event ? '<span class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-semibold">EXCLUSIEF</span>' : ''}
                                 </div>
                                 <div class="text-xs text-gray-600 flex flex-wrap gap-x-2 mt-0.5">
                                     <span>⏱️ ${crop.time}s</span>
-                                    <span>💰 Verkoop: 🪙${crop.sell}</span>
+                                    <span>💰 Verkoop: 🪙${formatCompactNumber(crop.sell)}</span>
                                     <span class="text-green-700 font-semibold">In bezit: ${ownedSeeds}</span>
                                 </div>
                                 <div class="mt-0.5 text-xs ${stock > 0 ? 'text-amber-700 font-semibold' : 'text-red-600 font-semibold'}">Voorraad: ${stock}</div>
@@ -1293,10 +1401,10 @@
 
                         <div class="flex flex-col gap-1 shrink-0">
                             <button onclick="buySeed(${crop.id}, 1)" ${!canBuy1 ? 'disabled' : ''} class="${canBuy1 ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-gray-200 text-gray-400 cursor-not-allowed'} px-2.5 py-1 rounded-lg text-xs font-bold transition">
-                                Koop 1 (🪙${crop.cost})
+                                Koop 1 (🪙${formatCompactNumber(crop.cost)})
                             </button>
                             <button onclick="buySeed(${crop.id}, 5)" ${!canBuy5 ? 'disabled' : ''} class="${canBuy5 ? 'bg-green-100 hover:bg-green-200 text-green-800 border border-green-300' : 'bg-gray-100 text-gray-300 cursor-not-allowed'} px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition">
-                                +5 (🪙${crop.cost * 5})
+                                +5 (🪙${formatCompactNumber(crop.cost * 5)})
                             </button>
                         </div>
                     `;
@@ -1584,11 +1692,18 @@
         // 9. INITIALISATIE & GAME LOOP
         // ==========================================
         loadGame();
+        const eventFilter = document.getElementById('event-filter');
+        eventFilter.innerHTML = EVENT_SEED_THEMES.map(event =>
+            `<option value="${event.id}">${event.emoji} ${event.name}</option>`
+        ).join('');
+        if (!EVENT_SEED_THEMES.some(event => event.id === gameState.selectedEvent)) gameState.selectedEvent = EVENT_SEED_THEMES[0].id;
+        if (gameState.shopType !== 'event') gameState.shopType = 'regular';
         refreshShopStockIfNeeded();
         updateHeader();
         updateSelectedSeedUI();
         renderGarden();
         renderSidePanel();
+        switchTab(gameState.activeTab === 'inv' ? 'inv' : 'shop');
         updateShopRefreshTimer();
 
         // Update de tuin elke 250ms voor vloeiende voortgangsbalken en timers
@@ -1672,7 +1787,7 @@
                 const autoPlant = gameAdminBridge.getAutoPlant();
                 const speed = gameAdminBridge.getAutoPlantSpeedInfo();
                 autoPlantBuyButton.classList.toggle('hidden', autoPlant.owned);
-                autoPlantBuyButton.disabled = !gameAdminBridge.hasEnoughCoins(1500);
+                autoPlantBuyButton.disabled = !gameAdminBridge.hasEnoughCoins(7500);
                 autoPlantControls.classList.toggle('hidden', !autoPlant.owned);
                 autoPlantToggle.textContent = `Auto-Plant: ${autoPlant.enabled ? 'Aan' : 'Uit'}`;
                 autoPlantToggle.className = autoPlant.enabled
