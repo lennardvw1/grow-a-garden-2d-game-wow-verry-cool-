@@ -1,11 +1,11 @@
-# Grow a Garden - 2D Tuinbouw Spel (710+ Zaden)
+# Grow a Garden - 2D Tuinbouw Spel (1.211+ Zaden)
 
 <!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grow a Garden - 710+ Zaden</title>
+    <title>Grow a Garden - 1.211+ Zaden</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
@@ -62,6 +62,17 @@
         .rarity-Hemels { border-color: #06b6d4; background-color: #cffafe; }
         .rarity-Kosmisch { border-color: #6366f1; background-color: #e0e7ff; }
         .rarity-Transcendent { border-color: #be185d; background-color: #fce7f3; }
+        .rarity-Astraal { border-color: #0ea5e9; background-color: #e0f2fe; }
+        .rarity-Hyperkosmisch { border-color: #7c3aed; background-color: #ede9fe; }
+        .rarity-Multiversaal { border-color: #0f766e; background-color: #ccfbf1; }
+        .rarity-Interdimensionaal { border-color: #c026d3; background-color: #fae8ff; }
+        .rarity-Primordiaal { border-color: #a16207; background-color: #fef3c7; }
+        .rarity-Omniversaal { border-color: #65a30d; background-color: #ecfccb; }
+        .rarity-Oneindig { border-color: #0891b2; background-color: #cffafe; }
+        .rarity-Singulariteit { border-color: #374151; background-color: #e5e7eb; }
+        .rarity-Absoluut { border-color: #eab308; background-color: #fef9c3; }
+        .rarity-Grenzeloos { border-color: #4338ca; background-color: #e0e7ff; }
+        .rarity-Uniek { border-color: #b45309; background-color: #fef3c7; }
 
         .badge-Gewoon { background-color: #9e9e9e; color: white; }
         .badge-Ongewoon { background-color: #4caf50; color: white; }
@@ -73,6 +84,17 @@
         .badge-Hemels { background-color: #0891b2; color: white; }
         .badge-Kosmisch { background-color: #4f46e5; color: white; }
         .badge-Transcendent { background-color: #be185d; color: white; }
+        .badge-Astraal { background-color: #0284c7; color: white; }
+        .badge-Hyperkosmisch { background-color: #6d28d9; color: white; }
+        .badge-Multiversaal { background-color: #0f766e; color: white; }
+        .badge-Interdimensionaal { background-color: #a21caf; color: white; }
+        .badge-Primordiaal { background-color: #a16207; color: white; }
+        .badge-Omniversaal { background-color: #4d7c0f; color: white; }
+        .badge-Oneindig { background-color: #0e7490; color: white; }
+        .badge-Singulariteit { background-color: #1f2937; color: white; }
+        .badge-Absoluut { background-color: #a16207; color: white; }
+        .badge-Grenzeloos { background-color: #3730a3; color: white; }
+        .badge-Uniek { background-color: #92400e; color: white; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col text-gray-800">
@@ -84,7 +106,7 @@
                 <span class="text-3xl">🌻</span>
                 <div>
                     <h1 class="text-xl md:text-2xl font-bold leading-tight">Grow a Garden</h1>
-                    <p class="text-xs text-green-200">710+ Unieke Zaden & Gewassen</p>
+                    <p class="text-xs text-green-200">1.211+ Unieke Zaden & Gewassen</p>
                 </div>
             </div>
 
@@ -111,7 +133,7 @@
                 <button onclick="openDexModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1.5 rounded-full text-sm shadow transition flex items-center gap-1.5">
                     <span>📖</span>
                     <span class="hidden sm:inline">Zadenboek</span>
-                    <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/710</span>
+                    <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/1211</span>
                 </button>
                 <button id="account-button" class="bg-green-800 hover:bg-green-900 px-3 py-1.5 rounded-full text-sm font-semibold transition">Inloggen</button>
                 <button id="admin-menu-button" class="hidden bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-full text-sm font-semibold transition">Beheer</button>
@@ -215,12 +237,15 @@
 
             <!-- Zoek & Filter Balk -->
             <div class="p-3 bg-gray-50 border-b border-gray-200 flex flex-col gap-2">
-                <div id="shop-catalog-controls" class="flex gap-2">
-                    <select id="shop-type" onchange="setShopType(this.value)" class="w-1/2 px-2 py-1.5 text-sm border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
-                        <option value="regular">Gewone zadenwinkel</option>
-                        <option value="event">Evenementenmarkt</option>
-                    </select>
-                    <select id="event-filter" onchange="setSelectedEvent(this.value)" class="hidden w-1/2 px-2 py-1.5 text-sm border border-amber-300 rounded-xl bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+                <div id="shop-catalog-controls" class="flex flex-col gap-2">
+                    <div class="flex gap-2">
+                        <select id="shop-type" onchange="setShopType(this.value)" class="w-1/2 px-2 py-1.5 text-sm border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="regular">Gewone zadenwinkel</option>
+                            <option value="event">Evenementenmarkt</option>
+                        </select>
+                        <select id="event-filter" onchange="setSelectedEvent(this.value)" class="hidden w-1/2 px-2 py-1.5 text-sm border border-amber-300 rounded-xl bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+                    </div>
+                    <button id="highest-affordable-seed" onclick="goToHighestAffordableSeed()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-sm font-bold transition">🎯 Ga naar duurste betaalbare zaadje</button>
                 </div>
                 <div class="flex gap-2">
                     <input type="text" id="search-input" oninput="renderSidePanel()" placeholder="Zoek op naam (bijv. Aardbei, Draak)..." class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
@@ -236,6 +261,17 @@
                         <option value="Hemels">Hemels</option>
                         <option value="Kosmisch">Kosmisch</option>
                         <option value="Transcendent">Transcendent</option>
+                        <option value="Astraal">Astraal</option>
+                        <option value="Hyperkosmisch">Hyperkosmisch</option>
+                        <option value="Multiversaal">Multiversaal</option>
+                        <option value="Interdimensionaal">Interdimensionaal</option>
+                        <option value="Primordiaal">Primordiaal</option>
+                        <option value="Omniversaal">Omniversaal</option>
+                        <option value="Oneindig">Oneindig</option>
+                        <option value="Singulariteit">Singulariteit</option>
+                        <option value="Absoluut">Absoluut</option>
+                        <option value="Grenzeloos">Grenzeloos</option>
+                        <option value="Uniek">Uniek</option>
                     </select>
                 </div>
 
@@ -338,7 +374,7 @@
             </div>
             <div class="p-3 bg-amber-50 border-b border-amber-200 text-sm text-amber-900 flex justify-between items-center">
                 <span>Ontdek alle gewassen door ze minstens één keer te oogsten!</span>
-                <span id="dex-modal-progress" class="font-bold">0 / 710 Ontdekt</span>
+                <span id="dex-modal-progress" class="font-bold">0 / 1211 Ontdekt</span>
             </div>
             <div id="dex-grid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
                 <!-- Zadenboek items -->
@@ -348,7 +384,7 @@
 
     <script>
         // ==========================================
-        // 1. DATABASE VAN 710 UNIEKE ZADEN & GEWASSEN
+        // 1. DATABASE VAN 1.211 UNIEKE ZADEN & GEWASSEN
         // ==========================================
         const RAW_CROPS = [
             // GEWOON (1 - 25)
@@ -685,6 +721,51 @@
                 })
             )
         );
+        const ULTRA_RARITY_TIERS = [
+            "Astraal", "Hyperkosmisch", "Multiversaal", "Interdimensionaal", "Primordiaal",
+            "Omniversaal", "Oneindig", "Singulariteit", "Absoluut", "Grenzeloos"
+        ].map((rarity, index) => ({
+            rarity,
+            cost: 10n ** BigInt(21 + index * 3)
+        }));
+        const REGULAR_EXPANSION_TIERS = [
+            ...EVENT_RARITIES.map((rarity, index) => ({
+                rarity,
+                cost: [30n, 75n, 180n, 500n, 1500n, 5000n, 25000n, 100000n, 500000n, 2500000n][index]
+            })),
+            ...ULTRA_RARITY_TIERS
+        ];
+        const REGULAR_EXPANSION_MOTIFS = ["Kwantum", "Eeuwige", "Oeroude", "Prismatische", "Oneindige"];
+        const REGULAR_EXPANSION_PLANTS = [
+            ["Sterrenbloem", "🌟"], ["Tijdappel", "⌛"], ["Dimensiewortel", "🌀"], ["Nebulabes", "🌌"], ["Ruimteorchidee", "🪐"]
+        ];
+        const REGULAR_EXPANSION_CROPS = REGULAR_EXPANSION_TIERS.flatMap((tier, tierIndex) =>
+            REGULAR_EXPANSION_MOTIFS.flatMap((motif, motifIndex) =>
+                REGULAR_EXPANSION_PLANTS.map(([plant, emoji], plantIndex) => {
+                    const rank = motifIndex * REGULAR_EXPANSION_PLANTS.length + plantIndex;
+                    const cost = tier.cost + tier.cost * BigInt(rank) / 100n;
+                    return {
+                        name: `${motif} ${tier.rarity} ${plant}`,
+                        emoji,
+                        rarity: tier.rarity,
+                        cost,
+                        sell: cost * 3n,
+                        time: 30 + tierIndex * 120 + rank * 5,
+                        xp: 1000 + tierIndex * 1000 + rank * 100
+                    };
+                })
+            )
+        );
+        const UNIQUE_RARITY_CROPS = [{
+            name: "Oerbronzaad",
+            emoji: "🌌",
+            rarity: "Uniek",
+            cost: 10n ** 100n,
+            sell: 5n * 10n ** 100n,
+            time: 86400,
+            xp: 50000000,
+            uniqueRarity: true
+        }];
 
         // Keep existing crop IDs stable for saved games while scaling the economy.
         const CROPS = [...RAW_CROPS.map(crop => ({
@@ -692,9 +773,11 @@
             cost: crop.cost * 5,
             sell: crop.sell * 5,
             xp: crop.xp * 3
-        })), ...REGULAR_CROPS, ...EVENT_CROPS, ...POST_MYTHIC_CROPS, ...EVENT_HIGH_TIER_CROPS, ...EVENT_SPECIAL_CROPS].map((crop, index) => ({
+        })), ...REGULAR_CROPS, ...EVENT_CROPS, ...POST_MYTHIC_CROPS, ...EVENT_HIGH_TIER_CROPS, ...EVENT_SPECIAL_CROPS, ...REGULAR_EXPANSION_CROPS, ...UNIQUE_RARITY_CROPS].map((crop, index) => ({
             id: index + 1,
-            ...crop
+            ...crop,
+            cost: BigInt(crop.cost),
+            sell: BigInt(crop.sell)
         }));
 
         // ==========================================
@@ -740,9 +823,9 @@
         let activeEventsToday = [];
 
         const LANGUAGE_PAIRS = [
-            ["Grow a Garden - 710+ Zaden", "Grow a Garden - 710+ Seeds"],
+            ["Grow a Garden - 1.211+ Zaden", "Grow a Garden - 1,211+ Seeds"],
             ["Taal selecteren", "Select language"],
-            ["710+ Unieke Zaden & Gewassen", "710+ Unique Seeds & Crops"],
+            ["1.211+ Unieke Zaden & Gewassen", "1,211+ Unique Seeds & Crops"],
             ["Zadenboek (Encyclopedie)", "Seed Book (Encyclopedia)"],
             ["Ontdek alle gewassen door ze minstens één keer te oogsten!", "Discover every crop by harvesting it at least once!"],
             ["Zoek op naam (bijv. Aardbei, Draak)...", "Search by name (e.g. Strawberry, Dragon)..."],
@@ -782,7 +865,21 @@
             ["Hemels", "Celestial"],
             ["Kosmisch", "Cosmic"],
             ["Transcendent", "Transcendent"],
+            ["Astraal", "Astral"],
+            ["Hyperkosmisch", "Hypercosmic"],
+            ["Multiversaal", "Multiversal"],
+            ["Interdimensionaal", "Interdimensional"],
+            ["Primordiaal", "Primordial"],
+            ["Omniversaal", "Omniversal"],
+            ["Oneindig", "Infinite"],
+            ["Singulariteit", "Singularity"],
+            ["Absoluut", "Absolute"],
+            ["Grenzeloos", "Boundless"],
+            ["Uniek", "Unique"],
             ["Water (-25% tijd)", "Water (-25% time)"],
+            ["Ga naar duurste betaalbare zaadje", "Jump to most expensive affordable seed"],
+            ["Geen betaalbaar zaad op voorraad.", "No affordable seeds in stock."],
+            ["ENIG EXEMPLAAR", "ONE OF A KIND"],
             ["Oogsten", "Harvest"],
             ["Verwijder", "Remove"],
             ["Alles Oogsten", "Harvest All"],
@@ -1018,6 +1115,12 @@
             return /^\d+$/.test(text) ? BigInt(text) : null;
         }
 
+        function toCoinAmount(value) {
+            const amount = parseCoinBalance(value);
+            if (amount === null) throw new TypeError("Muntbedragen moeten niet-negatieve gehele getallen zijn.");
+            return amount;
+        }
+
         function getCoinBalance() {
             return parseCoinBalance(gameState.coins) ?? 0n;
         }
@@ -1027,11 +1130,11 @@
         }
 
         function canAffordCoins(cost) {
-            return getCoinBalance() >= BigInt(Math.floor(cost));
+            return getCoinBalance() >= toCoinAmount(cost);
         }
 
         function spendCoins(cost) {
-            const amount = BigInt(Math.floor(cost));
+            const amount = toCoinAmount(cost);
             const balance = getCoinBalance();
             if (balance < amount) return false;
             setCoinBalance(balance - amount);
@@ -1039,8 +1142,7 @@
         }
 
         function addCoins(amount) {
-            const value = typeof amount === 'bigint' ? amount : BigInt(Math.floor(amount));
-            setCoinBalance(getCoinBalance() + value);
+            setCoinBalance(getCoinBalance() + toCoinAmount(amount));
         }
 
         function getNumberLocale() {
@@ -1048,7 +1150,7 @@
         }
 
         function formatCompactNumber(value) {
-            const amount = typeof value === 'bigint' ? value : BigInt(Math.floor(value));
+            const amount = toCoinAmount(value);
             const suffixes = ['', 'k', 'm', 'b', 't', 'q', 'Q', 's', 'S', 'o', 'n', 'd'];
             const locale = getNumberLocale();
             const decimalSeparator = locale === 'en-US' ? '.' : ',';
@@ -1061,7 +1163,7 @@
                 const rounded = (amount * 10n + scale / 2n) / scale;
                 const whole = rounded / 10n;
                 const fraction = rounded % 10n;
-                return `${whole}${fraction ? `${decimalSeparator}${fraction}` : ''}e${digits.length - 1}`;
+                return `${whole}${fraction ? `${decimalSeparator}${fraction}` : ''}e+${digits.length - 1}`;
             }
 
             let suffixIndex = group;
@@ -1143,7 +1245,9 @@
                 Goddelijk: 0.18,
                 Hemels: 0.14,
                 Kosmisch: 0.1,
-                Transcendent: 0.08
+                Transcendent: 0.08,
+                ...Object.fromEntries(ULTRA_RARITY_TIERS.map((tier, index) => [tier.rarity, Math.max(0.075, 0.3 - index * 0.025)])),
+                Uniek: 1
             };
             const quantities = {
                 Gewoon: [8, 15],
@@ -1155,7 +1259,9 @@
                 Goddelijk: [1, 1],
                 Hemels: [1, 1],
                 Kosmisch: [1, 1],
-                Transcendent: [1, 1]
+                Transcendent: [1, 1],
+                ...Object.fromEntries(ULTRA_RARITY_TIERS.map(tier => [tier.rarity, [1, 1]])),
+                Uniek: [1, 1]
             };
 
             CROPS.forEach(crop => {
@@ -1221,7 +1327,7 @@
             const excluded = new Set(autoPlant.excludedSeedIds);
             const crop = CROPS
                 .filter(candidate => !excluded.has(candidate.id) && (gameState.seedInventory[candidate.id] || 0) > 0)
-                .sort((left, right) => right.cost - left.cost)[0];
+                .sort((left, right) => left.cost === right.cost ? 0 : left.cost > right.cost ? -1 : 1)[0];
             if (!crop) return;
 
             gameState.seedInventory[crop.id]--;
@@ -1248,7 +1354,7 @@
                 return crop.sell;
             }
             gameState.cropInventory[crop.id] = (gameState.cropInventory[crop.id] || 0) + 1;
-            return 0;
+            return 0n;
         }
 
         function buyShopRestock() {
@@ -1436,7 +1542,7 @@
         function harvestAll(silent = false) {
             const now = Date.now();
             let count = 0;
-            let totalSold = 0;
+            let totalSold = 0n;
             gameState.plots.forEach((plot, index) => {
                 if (plot.cropId) {
                     const elapsed = (now - plot.plantedAt) / 1000;
@@ -1533,7 +1639,7 @@
                 showToast("Niet genoeg voorraad! De winkel wordt over 5 minuten aangevuld.");
                 return;
             }
-            const totalCost = crop.cost * amount;
+            const totalCost = crop.cost * BigInt(amount);
             if (!canAffordCoins(totalCost)) {
                 showToast("Niet genoeg munten!");
                 return;
@@ -1552,7 +1658,7 @@
 
         function getSeedSellPrice(cropId) {
             const crop = getCropById(cropId);
-            return crop ? Math.floor(crop.cost * 0.75) : 0;
+            return crop ? crop.cost * 75n / 100n : 0n;
         }
 
         function sellSeed(cropId, amount = 1) {
@@ -1562,7 +1668,7 @@
             if (!crop) return;
 
             const unitPrice = getSeedSellPrice(cropId);
-            const earnings = BigInt(unitPrice) * BigInt(amount);
+            const earnings = unitPrice * BigInt(amount);
             gameState.seedInventory[cropId] -= amount;
             if (gameState.seedInventory[cropId] <= 0) {
                 delete gameState.seedInventory[cropId];
@@ -1696,6 +1802,33 @@
             document.getElementById('event-filter').classList.toggle('hidden', gameState.shopType !== 'event');
             renderSidePanel();
             saveGame();
+        }
+
+        function goToHighestAffordableSeed() {
+            refreshActiveEventShop();
+            refreshShopStockIfNeeded();
+            const activeEventIds = new Set(activeEventsToday.map(event => event.id));
+            const highestAffordable = CROPS.reduce((highest, crop) => {
+                const inSelectedShop = gameState.shopType === 'event'
+                    ? crop.event === gameState.selectedEvent && activeEventIds.has(crop.event)
+                    : !crop.event;
+                if (!inSelectedShop || !gameState.shopStock[crop.id] || !canAffordCoins(crop.cost)) return highest;
+                return !highest || crop.cost > highest.cost ? crop : highest;
+            }, null);
+
+            if (!highestAffordable) {
+                showToast(translateLanguageText("Geen betaalbaar zaad op voorraad."));
+                return;
+            }
+
+            document.getElementById('search-input').value = '';
+            document.getElementById('rarity-filter').value = 'Alle';
+            renderSidePanel();
+            const card = document.querySelector(`[data-seed-card="${highestAffordable.id}"]`);
+            if (!card) throw new Error(`Zaadkaart ${highestAffordable.id} ontbreekt na het filteren.`);
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('ring-4', 'ring-yellow-300');
+            window.setTimeout(() => card.classList.remove('ring-4', 'ring-yellow-300'), 1600);
         }
 
         function setSelectedEvent(eventId) {
@@ -1863,9 +1996,10 @@
                     const ownedSeeds = gameState.seedInventory[crop.id] || 0;
                     const stock = gameState.shopStock[crop.id] || 0;
                     const canBuy1 = stock >= 1 && canAffordCoins(crop.cost);
-                    const canBuy5 = stock >= 5 && canAffordCoins(crop.cost * 5);
+                    const canBuy5 = stock >= 5 && canAffordCoins(crop.cost * 5n);
 
                     const card = document.createElement('div');
+                    card.dataset.seedCard = crop.id;
                     card.className = `p-2.5 rounded-2xl border-2 rarity-${crop.rarity} flex items-center justify-between gap-2 shadow-2xs`;
                     card.innerHTML = `
                         <div class="flex items-center gap-2.5 min-w-0">
@@ -1878,6 +2012,7 @@
                                     <span class="text-[10px] px-1.5 py-0.2 rounded-full font-semibold badge-${crop.rarity}">${crop.rarity}</span>
                                     ${crop.event ? '<span class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-semibold">EXCLUSIEF</span>' : ''}
                                     ${crop.eventSpecial ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full bg-fuchsia-100 text-fuchsia-800 font-semibold">${translateLanguageText("SPECIAAL")}</span>` : ''}
+                                    ${crop.uniqueRarity ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full bg-yellow-200 text-yellow-900 font-semibold">${translateLanguageText("ENIG EXEMPLAAR")}</span>` : ''}
                                 </div>
                                 <div class="text-xs text-gray-600 flex flex-wrap gap-x-2 mt-0.5">
                                     <span>⏱️ ${crop.time}s</span>
@@ -1893,7 +2028,7 @@
                                 Koop 1 (🪙${formatCompactNumber(crop.cost)})
                             </button>
                             <button onclick="buySeed(${crop.id}, 5)" ${!canBuy5 ? 'disabled' : ''} class="${canBuy5 ? 'bg-green-100 hover:bg-green-200 text-green-800 border border-green-300' : 'bg-gray-100 text-gray-300 cursor-not-allowed'} px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition">
-                                +5 (🪙${formatCompactNumber(crop.cost * 5)})
+                                +5 (🪙${formatCompactNumber(crop.cost * 5n)})
                             </button>
                         </div>
                     `;
@@ -1931,7 +2066,7 @@
                                         <span class="font-bold text-sm">${crop.name}</span>
                                         <span class="bg-gray-800 text-white text-xs px-2 py-0.5 rounded-full font-bold">x${qty}</span>
                                     </div>
-                                    <div class="text-xs text-gray-500">Groeitijd: ${crop.time}s • Waarde: 🪙${crop.sell}</div>
+                                    <div class="text-xs text-gray-500">Groeitijd: ${crop.time}s • Waarde: 🪙${formatCompactNumber(crop.sell)}</div>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1 shrink-0">
@@ -1941,7 +2076,7 @@
                                 <button onclick="sellSeed(${crop.id}, 1)" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">
                                     Verkoop 1 (🪙${formatCompactNumber(getSeedSellPrice(crop.id))})
                                 </button>
-                                ${qty > 1 ? `<button onclick="sellSeed(${crop.id}, ${qty})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Verkoop alles (🪙${formatCompactNumber(getSeedSellPrice(crop.id) * qty)})</button>` : ''}
+                                ${qty > 1 ? `<button onclick="sellSeed(${crop.id}, ${qty})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Verkoop alles (🪙${formatCompactNumber(getSeedSellPrice(crop.id) * BigInt(qty))})</button>` : ''}
                             </div>
                         `;
                         container.appendChild(card);
@@ -1975,16 +2110,16 @@
                                         <span class="font-bold text-sm">${crop.name}</span>
                                         <span class="bg-amber-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">x${qty}</span>
                                     </div>
-                                    <div class="text-xs text-gray-600">Verkoopwaarde: 🪙${crop.sell} per stuk</div>
+                                    <div class="text-xs text-gray-600">Verkoopwaarde: 🪙${formatCompactNumber(crop.sell)} per stuk</div>
                                 </div>
                             </div>
                             <div class="flex flex-col gap-1">
                                 <button onclick="sellCrop(${crop.id}, 1)" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-lg text-xs font-bold transition">
-                                    Verkoop 1 (🪙${crop.sell})
+                                    Verkoop 1 (🪙${formatCompactNumber(crop.sell)})
                                 </button>
                                 ${qty > 1 ? `
                                 <button onclick="sellCrop(${crop.id}, ${qty})" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-0.5 rounded-lg text-[11px] font-bold transition">
-                                    Alles (🪙${crop.sell * qty})
+                                    Alles (🪙${formatCompactNumber(crop.sell * BigInt(qty))})
                                 </button>` : ''}
                             </div>
                         `;
@@ -2013,7 +2148,7 @@
                         <div class="text-3xl mb-1">${crop.emoji}</div>
                         <div class="font-bold text-xs truncate w-full">${crop.name}</div>
                         <span class="text-[9px] px-1.5 py-0.2 rounded-full mt-1 badge-${crop.rarity}">${crop.rarity}</span>
-                        <div class="text-[10px] text-gray-500 mt-1">Waarde: 🪙${crop.sell}</div>
+                        <div class="text-[10px] text-gray-500 mt-1">Waarde: 🪙${formatCompactNumber(crop.sell)}</div>
                     `;
                 } else {
                     item.innerHTML = `
@@ -2120,7 +2255,7 @@
                 const availablePlots = gameState.plots.filter(plot => !plot.cropId);
                 const availableSeeds = CROPS
                     .filter(crop => (gameState.seedInventory[crop.id] || 0) > 0)
-                    .sort((left, right) => right.cost - left.cost);
+                    .sort((left, right) => left.cost === right.cost ? 0 : left.cost > right.cost ? -1 : 1);
                 let planted = 0;
 
                 for (const crop of availableSeeds) {
