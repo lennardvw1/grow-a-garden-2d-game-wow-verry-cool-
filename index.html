@@ -486,6 +486,74 @@
             { id: "harvest", name: "Herfstfestival", emoji: "🍂", prefixes: ["Esdoorn", "Knapperige", "Kastanje", "Amber", "Herfst"], plants: [["Esdoorn", "🍁"], ["Eikel", "🌰"], ["Peer", "🍐"], ["Vijg", "🟣"], ["Paddenstoel", "🍄"]] },
             { id: "lunar-new-year", name: "Lunar New Year", emoji: "🏮", prefixes: ["Lantaarn", "Draken", "Rode", "Jade", "Keizerlijke"], plants: [["Mandarijn", "🍊"], ["Perzik", "🍑"], ["Lotus", "🪷"], ["Lychee", "🍒"], ["Bamboe", "🎍"]] }
         ];
+        function getEasterSunday(year) {
+            const a = year % 19;
+            const b = Math.floor(year / 100);
+            const c = year % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31);
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month - 1, day, 12);
+        }
+
+        function getLunarNewYear(year) {
+            const formatter = new Intl.DateTimeFormat('en-US-u-ca-chinese', { month: 'long', day: 'numeric' });
+            for (let dayOfYear = 20; dayOfYear <= 52; dayOfYear++) {
+                const date = new Date(year, 0, dayOfYear, 12);
+                const parts = formatter.formatToParts(date);
+                if (parts.some(part => part.type === 'month' && part.value === 'First Month')
+                    && parts.some(part => part.type === 'day' && part.value === '1')) {
+                    return date;
+                }
+            }
+            return null;
+        }
+
+        function isWithinDayWindow(date, eventDate, beforeDays, afterDays) {
+            if (!eventDate) return false;
+            const toUtcDay = value => Date.UTC(value.getFullYear(), value.getMonth(), value.getDate());
+            const difference = (toUtcDay(date) - toUtcDay(eventDate)) / 86400000;
+            return difference >= -beforeDays && difference <= afterDays;
+        }
+
+        function isInMonthDayRange(date, startMonth, startDay, endMonth, endDay) {
+            const current = (date.getMonth() + 1) * 100 + date.getDate();
+            const start = startMonth * 100 + startDay;
+            const end = endMonth * 100 + endDay;
+            return start <= end ? current >= start && current <= end : current >= start || current <= end;
+        }
+
+        function getActiveEvents(date = new Date()) {
+            const year = date.getFullYear();
+            const lunarNewYear = getLunarNewYear(year);
+            const easterSunday = getEasterSunday(year);
+            const novemberFirst = new Date(year, 10, 1, 12);
+            const firstThanksgivingThursday = 1 + ((4 - novemberFirst.getDay() + 7) % 7);
+            const thanksgiving = new Date(year, 10, firstThanksgivingThursday + 21, 12);
+            const thanksgivingActive = isWithinDayWindow(date, thanksgiving, 2, 4);
+            const active = {
+                "new-year": isInMonthDayRange(date, 1, 1, 1, 7),
+                valentines: isInMonthDayRange(date, 2, 10, 2, 16),
+                "spring-easter": isWithinDayWindow(date, easterSunday, 7, 7),
+                summer: isInMonthDayRange(date, 6, 1, 8, 31),
+                halloween: isInMonthDayRange(date, 10, 25, 11, 1),
+                thanksgiving: thanksgivingActive,
+                "winter-christmas": isInMonthDayRange(date, 12, 15, 12, 31),
+                "st-patricks": isInMonthDayRange(date, 3, 14, 3, 18),
+                harvest: isInMonthDayRange(date, 9, 1, 9, 30),
+                "lunar-new-year": isWithinDayWindow(date, lunarNewYear, 3, 3)
+            };
+            return EVENT_SEED_THEMES.filter(event => active[event.id]);
+        }
+
         const EVENT_RARITIES = ["Gewoon", "Ongewoon", "Zeldzaam", "Episch", "Legendarisch", "Mythisch"];
         const EVENT_RARITY_COSTS = [500, 1500, 5000, 18000, 75000, 300000];
         const REGULAR_SEED_PREFIXES = [
@@ -633,6 +701,8 @@
                 { id: 5, cropId: null, plantedAt: null, duration: 0, watered: false }
             ]
         };
+        let activeEventDateKey = '';
+        let activeEventsToday = [];
 
         const LANGUAGE_PAIRS = [
             ["Grow a Garden - 610+ Zaden", "Grow a Garden - 610+ Seeds"],
@@ -643,6 +713,7 @@
             ["Zoek op naam (bijv. Aardbei, Draak)...", "Search by name (e.g. Strawberry, Dragon)..."],
             ["Gewone zadenwinkel", "Regular Seed Shop"],
             ["Evenementenmarkt", "Event Market"],
+            ["Evenementenmarkt (geen actief evenement)", "Event Market (no active event)"],
             ["Alle Zeldzaamheden", "All Rarities"],
             ["Nieuwe voorraad over", "New stock in"],
             ["Nu aanvullen", "Restock now"],
@@ -781,7 +852,9 @@
             ["leeg vak(ken) gevuld met je beste beschikbare zaden.", "empty plot(s) filled with your best available seeds."],
             ["Geen lege vakken of zaden beschikbaar.", "No empty plots or seeds available."],
             ["plant(en) zijn klaar om te oogsten.", "plant(s) are ready to harvest."],
-            ["Er staan geen planten in de tuin.", "There are no plants in the garden."]
+            ["Er staan geen planten in de tuin.", "There are no plants in the garden."],
+            ["Er is momenteel geen evenement actief.", "No event is currently active."],
+            ["Dit evenement is niet actief. Kom terug tijdens het evenement.", "This event is not active. Come back while it is running."]
         ];
         function compileLanguagePairs(sourceIndex, targetIndex) {
             return [...LANGUAGE_PAIRS]
@@ -1076,6 +1149,10 @@
         }
 
         function updateShopRefreshTimer() {
+            if (refreshActiveEventShop()) {
+                renderSidePanel();
+                saveGame();
+            }
             if (refreshShopStockIfNeeded()) {
                 playShopRestockSfx();
                 renderSidePanel();
@@ -1405,12 +1482,18 @@
         // 6. WINKEL & INVENTARIS ACTIES
         // ==========================================
         function buySeed(cropId, amount = 1) {
+            refreshActiveEventShop();
             if (refreshShopStockIfNeeded()) {
                 renderSidePanel();
                 showToast("De voorraad is vernieuwd. Kies opnieuw uit de winkel.");
                 return;
             }
             const crop = getCropById(cropId);
+            if (crop?.event && !activeEventsToday.some(event => event.id === crop.event)) {
+                showToast("Dit evenement is niet actief. Kom terug tijdens het evenement.");
+                renderSidePanel();
+                return;
+            }
             if (!crop || amount < 1 || (gameState.shopStock[cropId] || 0) < amount) {
                 showToast("Niet genoeg voorraad! De winkel wordt over 5 minuten aangevuld.");
                 return;
@@ -1531,7 +1614,49 @@
             renderSidePanel();
         }
 
+        function refreshActiveEventShop(force = false) {
+            const now = new Date();
+            const dateKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+            if (!force && activeEventDateKey === dateKey) return false;
+            activeEventDateKey = dateKey;
+            activeEventsToday = getActiveEvents(now);
+
+            if (!activeEventsToday.some(event => event.id === gameState.selectedEvent)) {
+                gameState.selectedEvent = activeEventsToday[0]?.id || null;
+            }
+            if (!activeEventsToday.length && gameState.shopType === 'event') {
+                gameState.shopType = 'regular';
+            }
+            if (gameState.shopType !== 'event' && gameState.shopType !== 'regular') {
+                gameState.shopType = 'regular';
+            }
+
+            const eventFilter = document.getElementById('event-filter');
+            eventFilter.replaceChildren(...activeEventsToday.map(event => {
+                const option = document.createElement('option');
+                option.value = event.id;
+                option.textContent = `${event.emoji} ${event.name}`;
+                return option;
+            }));
+            const eventShopOption = document.querySelector('#shop-type option[value="event"]');
+            eventShopOption.disabled = activeEventsToday.length === 0;
+            eventShopOption.textContent = activeEventsToday.length
+                ? 'Evenementenmarkt'
+                : 'Evenementenmarkt (geen actief evenement)';
+            document.getElementById('shop-type').value = gameState.shopType;
+            eventFilter.value = gameState.selectedEvent || '';
+            eventFilter.classList.toggle('hidden', gameState.shopType !== 'event' || gameState.activeTab !== 'shop');
+            return true;
+        }
+
         function setShopType(type) {
+            refreshActiveEventShop();
+            if (type === 'event' && activeEventsToday.length === 0) {
+                gameState.shopType = 'regular';
+                document.getElementById('shop-type').value = 'regular';
+                showToast("Er is momenteel geen evenement actief.");
+                return;
+            }
             gameState.shopType = type === 'event' ? 'event' : 'regular';
             document.getElementById('event-filter').classList.toggle('hidden', gameState.shopType !== 'event');
             renderSidePanel();
@@ -1539,7 +1664,8 @@
         }
 
         function setSelectedEvent(eventId) {
-            if (!EVENT_SEED_THEMES.some(event => event.id === eventId)) return;
+            refreshActiveEventShop();
+            if (!activeEventsToday.some(event => event.id === eventId)) return;
             gameState.selectedEvent = eventId;
             renderSidePanel();
             saveGame();
@@ -1679,9 +1805,14 @@
 
             if (gameState.activeTab === 'shop') {
                 // WINKEL WEERGAVE
+                if (gameState.shopType === 'event' && activeEventsToday.length === 0) {
+                    container.innerHTML = `<p class="text-center text-gray-400 py-8 text-sm">${translateLanguageText("Er is momenteel geen evenement actief.")}</p>`;
+                    return;
+                }
+                const activeEventIds = new Set(activeEventsToday.map(event => event.id));
                 const filtered = CROPS.filter(c => {
                     const matchCatalog = gameState.shopType === 'event'
-                        ? c.event === gameState.selectedEvent
+                        ? c.event === gameState.selectedEvent && activeEventIds.has(c.event)
                         : !c.event;
                     const matchName = c.name.toLowerCase().includes(search);
                     const matchRarity = rarity === 'Alle' || c.rarity === rarity;
@@ -2016,12 +2147,7 @@
         loadGame();
         gameState.language = gameState.language === 'en' ? 'en' : 'nl';
         document.documentElement.lang = gameState.language;
-        const eventFilter = document.getElementById('event-filter');
-        eventFilter.innerHTML = EVENT_SEED_THEMES.map(event =>
-            `<option value="${event.id}">${event.emoji} ${event.name}</option>`
-        ).join('');
-        if (!EVENT_SEED_THEMES.some(event => event.id === gameState.selectedEvent)) gameState.selectedEvent = EVENT_SEED_THEMES[0].id;
-        if (gameState.shopType !== 'event') gameState.shopType = 'regular';
+        refreshActiveEventShop(true);
         refreshShopStockIfNeeded();
         updateHeader();
         updateSelectedSeedUI();
