@@ -1,11 +1,11 @@
-# Grow a Garden - 2D Tuinbouw Spel (610+ Zaden)
+# Grow a Garden - 2D Tuinbouw Spel (710+ Zaden)
 
 <!DOCTYPE html>
 <html lang="nl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Grow a Garden - 610+ Zaden</title>
+    <title>Grow a Garden - 710+ Zaden</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap');
@@ -84,7 +84,7 @@
                 <span class="text-3xl">🌻</span>
                 <div>
                     <h1 class="text-xl md:text-2xl font-bold leading-tight">Grow a Garden</h1>
-                    <p class="text-xs text-green-200">610+ Unieke Zaden & Gewassen</p>
+                    <p class="text-xs text-green-200">710+ Unieke Zaden & Gewassen</p>
                 </div>
             </div>
 
@@ -111,7 +111,7 @@
                 <button onclick="openDexModal()" class="bg-amber-500 hover:bg-amber-600 text-white font-semibold px-3 py-1.5 rounded-full text-sm shadow transition flex items-center gap-1.5">
                     <span>📖</span>
                     <span class="hidden sm:inline">Zadenboek</span>
-                    <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/610</span>
+                    <span id="dex-count" class="bg-amber-700 px-1.5 py-0.5 rounded-full text-xs">0/710</span>
                 </button>
                 <button id="account-button" class="bg-green-800 hover:bg-green-900 px-3 py-1.5 rounded-full text-sm font-semibold transition">Inloggen</button>
                 <button id="admin-menu-button" class="hidden bg-red-600 hover:bg-red-700 px-3 py-1.5 rounded-full text-sm font-semibold transition">Beheer</button>
@@ -338,7 +338,7 @@
             </div>
             <div class="p-3 bg-amber-50 border-b border-amber-200 text-sm text-amber-900 flex justify-between items-center">
                 <span>Ontdek alle gewassen door ze minstens één keer te oogsten!</span>
-                <span id="dex-modal-progress" class="font-bold">0 / 610 Ontdekt</span>
+                <span id="dex-modal-progress" class="font-bold">0 / 710 Ontdekt</span>
             </div>
             <div id="dex-grid" class="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
                 <!-- Zadenboek items -->
@@ -348,7 +348,7 @@
 
     <script>
         // ==========================================
-        // 1. DATABASE VAN 610 UNIEKE ZADEN & GEWASSEN
+        // 1. DATABASE VAN 710 UNIEKE ZADEN & GEWASSEN
         // ==========================================
         const RAW_CROPS = [
             // GEWOON (1 - 25)
@@ -554,8 +554,30 @@
             return EVENT_SEED_THEMES.filter(event => active[event.id]);
         }
 
-        const EVENT_RARITIES = ["Gewoon", "Ongewoon", "Zeldzaam", "Episch", "Legendarisch", "Mythisch"];
-        const EVENT_RARITY_COSTS = [500, 1500, 5000, 18000, 75000, 300000];
+        const EVENT_RARITIES = ["Gewoon", "Ongewoon", "Zeldzaam", "Episch", "Legendarisch", "Mythisch", "Goddelijk", "Hemels", "Kosmisch", "Transcendent"];
+        const EVENT_RARITY_COSTS = [500, 1500, 5000, 18000, 75000, 300000, 2000000, 8000000, 35000000, 150000000];
+        const EVENT_STOCK_QUANTITIES = [[5, 10], [3, 7], [2, 5], [1, 3], [1, 2], [1, 1], [1, 1], [1, 1], [1, 1], [1, 1]];
+        const REGULAR_RARITIES = EVENT_RARITIES.slice(0, 6);
+        const EVENT_HIGH_TIER_PLANTS = [
+            ["Sterrenvrucht", "🌌"], ["Wereldboom", "🌳"], ["Aurorabloem", "🌌"], ["Kosmische orchidee", "🪐"], ["Transcendente lotus", "🪷"]
+        ];
+        const EVENT_SPECIAL_PLANTS = [
+            ["Feniksbloem", "🔥"], ["Gouden wensboom", "🌠"], ["Tijdloze bloesem", "⌛"], ["Oneindige sterrenbes", "✨"], ["Wereldwortel", "🌍"]
+        ];
+        function createEventCrop(event, name, emoji, tierIndex, time, eventSpecial = false) {
+            const cost = EVENT_RARITY_COSTS[tierIndex];
+            return {
+                name,
+                emoji,
+                rarity: EVENT_RARITIES[tierIndex],
+                cost,
+                sell: Math.floor(cost * 2.2),
+                time,
+                xp: Math.floor(cost * 0.35),
+                event: event.id,
+                ...(eventSpecial ? { eventSpecial: true } : {})
+            };
+        }
         const REGULAR_SEED_PREFIXES = [
             "Robijn", "Gouden", "Zilveren", "Regenboog", "Reuzen", "Dwerg", "Zoete", "Pittige",
             "Sneeuw", "Zon", "Maan", "Sterren", "Kristal", "Fluweel", "Knapperige", "Sappige",
@@ -569,8 +591,8 @@
         const REGULAR_CROPS = REGULAR_SEED_PREFIXES.flatMap((prefix, prefixIndex) =>
             REGULAR_SEED_PLANTS.map(([plant, emoji], plantIndex) => {
                 const rank = prefixIndex * REGULAR_SEED_PLANTS.length + plantIndex;
-                const rarity = EVENT_RARITIES[Math.min(EVENT_RARITIES.length - 1, Math.floor(rank * EVENT_RARITIES.length / 200))];
-                const tier = EVENT_RARITIES.indexOf(rarity);
+                const rarity = REGULAR_RARITIES[Math.min(REGULAR_RARITIES.length - 1, Math.floor(rank * REGULAR_RARITIES.length / 200))];
+                const tier = REGULAR_RARITIES.indexOf(rarity);
                 const cost = [80, 220, 650, 2000, 7000, 24000][tier] + (rank % 5) * Math.max(20, Math.floor([80, 220, 650, 2000, 7000, 24000][tier] * 0.15));
                 return {
                     name: `${prefix} ${plant}`,
@@ -588,21 +610,34 @@
             return event.prefixes.map((prefix, seedIndex) => {
                 const [plant, emoji] = event.plants[seedIndex];
                 const cropRank = rank + seedIndex;
-                const rarity = EVENT_RARITIES[Math.min(EVENT_RARITIES.length - 1, Math.floor(cropRank * EVENT_RARITIES.length / 50))];
-                const tier = EVENT_RARITIES.indexOf(rarity);
-                const cost = EVENT_RARITY_COSTS[tier] + seedIndex * Math.max(100, Math.floor(EVENT_RARITY_COSTS[tier] * 0.12));
-                return {
-                    name: `${prefix} ${plant}`,
-                    emoji,
-                    rarity,
-                    cost,
-                    sell: Math.floor(cost * 2.2),
-                    time: 45 + cropRank * 8,
-                    xp: Math.floor(cost * 0.35),
-                    event: event.id
-                };
+                return createEventCrop(event, `${prefix} ${plant}`, emoji, seedIndex, 45 + cropRank * 8);
             });
         }).flat();
+        const EVENT_HIGH_TIER_CROPS = EVENT_SEED_THEMES.flatMap((event, eventIndex) =>
+            EVENT_HIGH_TIER_PLANTS.map(([plant, emoji], seedIndex) => {
+                const tierIndex = EVENT_RARITIES.length - EVENT_HIGH_TIER_PLANTS.length + seedIndex;
+                return createEventCrop(
+                    event,
+                    `${event.name} ${plant}`,
+                    emoji,
+                    tierIndex,
+                    45 + tierIndex * 80 + eventIndex * 8
+                );
+            })
+        );
+        const EVENT_SPECIAL_CROPS = EVENT_SEED_THEMES.flatMap((event, eventIndex) =>
+            EVENT_SPECIAL_PLANTS.map(([plant, emoji], seedIndex) => {
+                const tierIndex = EVENT_RARITIES.length - EVENT_SPECIAL_PLANTS.length + seedIndex;
+                return createEventCrop(
+                    event,
+                    `${event.name} ${plant}`,
+                    emoji,
+                    tierIndex,
+                    75 + tierIndex * 80 + eventIndex * 8,
+                    true
+                );
+            })
+        );
         const POST_MYTHIC_TIERS = [
             {
                 rarity: "Mythisch",
@@ -657,7 +692,7 @@
             cost: crop.cost * 5,
             sell: crop.sell * 5,
             xp: crop.xp * 3
-        })), ...REGULAR_CROPS, ...EVENT_CROPS, ...POST_MYTHIC_CROPS].map((crop, index) => ({
+        })), ...REGULAR_CROPS, ...EVENT_CROPS, ...POST_MYTHIC_CROPS, ...EVENT_HIGH_TIER_CROPS, ...EVENT_SPECIAL_CROPS].map((crop, index) => ({
             id: index + 1,
             ...crop
         }));
@@ -705,9 +740,9 @@
         let activeEventsToday = [];
 
         const LANGUAGE_PAIRS = [
-            ["Grow a Garden - 610+ Zaden", "Grow a Garden - 610+ Seeds"],
+            ["Grow a Garden - 710+ Zaden", "Grow a Garden - 710+ Seeds"],
             ["Taal selecteren", "Select language"],
-            ["610+ Unieke Zaden & Gewassen", "610+ Unique Seeds & Crops"],
+            ["710+ Unieke Zaden & Gewassen", "710+ Unique Seeds & Crops"],
             ["Zadenboek (Encyclopedie)", "Seed Book (Encyclopedia)"],
             ["Ontdek alle gewassen door ze minstens één keer te oogsten!", "Discover every crop by harvesting it at least once!"],
             ["Zoek op naam (bijv. Aardbei, Draak)...", "Search by name (e.g. Strawberry, Dragon)..."],
@@ -794,6 +829,7 @@
             ["Alles (", "All ("],
             ["Geen zaadjes in je inventaris. Koop nieuwe in de winkel!", "No seeds in your inventory. Buy some in the shop!"],
             ["EXCLUSIEF", "EXCLUSIVE"],
+            ["SPECIAAL", "SPECIAL"],
             ["Oud & Nieuw", "New Year's Eve"],
             ["Valentijn", "Valentine's Day"],
             ["Lente & Pasen", "Spring & Easter"],
@@ -1125,8 +1161,7 @@
             CROPS.forEach(crop => {
                 if (crop.event) {
                     const rarityIndex = EVENT_RARITIES.indexOf(crop.rarity);
-                    const quantitiesByRarity = [[5, 10], [3, 7], [2, 5], [1, 3], [1, 2], [1, 1]];
-                    const [min, max] = quantitiesByRarity[rarityIndex];
+                    const [min, max] = EVENT_STOCK_QUANTITIES[rarityIndex];
                     stock[crop.id] = min + Math.floor(Math.random() * (max - min + 1));
                     return;
                 }
@@ -1842,6 +1877,7 @@
                                     <span class="font-bold text-sm truncate">${crop.name}</span>
                                     <span class="text-[10px] px-1.5 py-0.2 rounded-full font-semibold badge-${crop.rarity}">${crop.rarity}</span>
                                     ${crop.event ? '<span class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-semibold">EXCLUSIEF</span>' : ''}
+                                    ${crop.eventSpecial ? `<span class="text-[10px] px-1.5 py-0.2 rounded-full bg-fuchsia-100 text-fuchsia-800 font-semibold">${translateLanguageText("SPECIAAL")}</span>` : ''}
                                 </div>
                                 <div class="text-xs text-gray-600 flex flex-wrap gap-x-2 mt-0.5">
                                     <span>⏱️ ${crop.time}s</span>
